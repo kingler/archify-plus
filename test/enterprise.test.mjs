@@ -51,6 +51,14 @@ test('validation reports repairable problems instead of rendering a broken model
   assert.ok(result.diagnostics.every((entry) => entry.message && Array.isArray(entry.supportedFixes)));
 });
 
+test('an element detail link must name an existing view', () => {
+  const model = load();
+  const task = model.elements.find((element) => element.id === 'p_pay');
+  assert.equal(task.detail, 'payment_activity');
+  task.detail = 'no_such_view';
+  assert.ok(validateModel(model).diagnostics.some((entry) => entry.code === 'enterprise/dangling-reference' && entry.subject.element === 'p_pay'));
+});
+
 test('every view renders well-formed SVG that shows each placed element and relationship', () => {
   const model = load();
   for (const view of model.views) {

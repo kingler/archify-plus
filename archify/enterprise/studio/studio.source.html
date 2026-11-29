@@ -125,6 +125,10 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .canvas-inner .ea-svg[data-theme="dark"] { --bg: #0f0f0f; --mask: #191919; --text: #ececec; --text-muted: #8b8b8b; --text-dim: #5c5c5c; --lane-stroke: #2e2e2e; --arrow: #6e6e6e; --focus: #7aa7ff; }
 .canvas-inner .ea-svg[data-theme="light"] { --bg: #f3f3f1; --mask: #ffffff; --text: #161616; --text-muted: #595959; --text-dim: #666666; --lane-stroke: #d2d2ce; --arrow: #8d8d8d; --focus: #1f5fd6; }
 .canvas-inner .ea-svg .ea-label { font-weight: 600; }
+.canvas-inner .ea-drill circle { fill: var(--focus); stroke: var(--bg); stroke-width: 2; }
+.canvas-inner .ea-drill path { fill: none; stroke: var(--bg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-inner .ea-node:hover .ea-drill circle { stroke-width: 3; }
+.crumb.back { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--text-2); }
 
 .page-head { position: absolute; left: max(var(--gutter), env(safe-area-inset-left, 0px)); top: 8px; z-index: 2; max-width: min(640px, calc(100% - var(--panel-w) - 64px)); pointer-events: none; padding-left: 14px; }
 .page-head > * { pointer-events: auto; }
@@ -242,7 +246,7 @@ textarea.source:focus { border-color: var(--hair-2); }
 .legend li span:last-child { color: var(--text-3); }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 10px 16px; border-radius: 12px; background: var(--on); color: var(--on-text); font-size: 13px; font-weight: 500; z-index: 20; box-shadow: var(--shadow-float); max-width: calc(100% - 32px); }
 
-@media (max-width: 1720px) { .crumbs .crumb:not(.current), .crumbs .crumb-sep { display: none; } }
+@media (max-width: 1720px) { .crumbs .crumb:not(.current):not(.back), .crumbs .crumb-sep { display: none; } }
 @media (max-width: 1500px) { .nav .lbl { display: none; } .nav { padding: 0 9px; } }
 @media (max-width: 1100px) { :root { --panel-w: 340px; } }
 @media (max-width: 860px) {
@@ -357,6 +361,8 @@ const ICON_PATHS = {
   interaction: 'M7 4v16M17 4v16M7 9h10M17 15H7',
   structure: 'M10 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4zM12 8v4M6 16v-4h12v4',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  back: 'M19 12H5M11 6l-6 6 6 6',
+  drill: 'M7 17 17 7M9 7h8v8',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -387,7 +393,7 @@ const stored = loadStored();
 const state = {
   model: stored.model || structuredClone(EXAMPLE),
   viewId: null, tab: stored.rejected ? 'model' : 'inspect', selected: null, // selected: { type: 'element' | 'relationship', id }
-  codeTarget: 'typescript', codeFile: 0, phase: 'all', preset: null, panelOpen: true, menu: null,
+  codeTarget: 'typescript', codeFile: 0, phase: 'all', preset: null, panelOpen: true, menu: null, trail: [], // trail: [{ viewId, element }] of views drilled down from
   zoom: 1, panX: 0, panY: 0, fitted: false, run: null, sourceDraft: stored.rejected || null,
   sourceError: stored.rejected ? [{ severity: 'error', message: 'Your saved model has errors, so the example is shown instead. Your JSON is below: fix it and press Apply, or press Discard edits to drop it.' }] : null,
 };
@@ -465,10 +471,15 @@ function renderTop() {
   $('model-title').textContent = state.model.meta?.title || 'Untitled model';
   const crumbs = $('crumbs'); crumbs.replaceChildren();
   if (view) {
-    add(crumbs,
-      h('button', { class: 'crumb', type: 'button', title: 'Show all views', onclick: (event) => toggleMenu('views', event.currentTarget) }, familyOf(view)),
-      h('span', { class: 'crumb-sep', 'aria-hidden': 'true', text: '/' }),
-      h('button', { class: 'crumb current', type: 'button', title: 'Switch view', 'aria-haspopup': 'menu', 'aria-expanded': state.menu === 'views' ? 'true' : 'false', onclick: (event) => toggleMenu('views', event.currentTarget) }, h('span', { text: view.title }), icon('chevron')));
+    const current = h('button', { class: 'crumb current', type: 'button', title: 'Switch view', 'aria-haspopup': 'menu', 'aria-expanded': state.menu === 'views' ? 'true' : 'false', onclick: (event) => toggleMenu('views', event.currentTarget) }, h('span', { text: view.title }), icon('chevron'));
+    const sep = () => h('span', { class: 'crumb-sep', 'aria-hidden': 'true', text: '/' });
+    if (state.trail.length) {
+      add(crumbs, h('button', { class: 'crumb back', type: 'button', 'aria-label': 'Back', title: 'Back (Backspace)', onclick: goBack }, icon('back')),
+        state.trail.map((step, index) => [h('button', { class: 'crumb', type: 'button', title: `Back to ${viewTitle(step.viewId)}`, onclick: () => goBack(state.trail.length - index) }, viewTitle(step.viewId)), sep()]),
+        current);
+    } else {
+      add(crumbs, h('button', { class: 'crumb', type: 'button', title: 'Show all views', onclick: (event) => toggleMenu('views', event.currentTarget) }, familyOf(view)), sep(), current);
+    }
   }
   const diagnostics = validateModel(state.model).diagnostics;
   const errors = diagnostics.filter((entry) => entry.severity === 'error').length;
@@ -581,16 +592,42 @@ $('search').addEventListener('keydown', (event) => {
   else if (event.key === 'Escape') { event.target.value = ''; event.target.blur(); }
 });
 
-function selectView(id) {
+const viewTitle = (id) => state.model.views.find((view) => view.id === id)?.title || id;
+const detailOf = (element) => (element?.detail && state.model.views.some((view) => view.id === element.detail) ? element.detail : null);
+function selectView(id, { keepTrail = false } = {}) {
+  if (!keepTrail) state.trail = [];
   state.viewId = id; state.selected = null; state.fitted = false; state.run = null; state.pendingChoice = null;
-  if (state.tab === 'inspect') state.tab = 'inspect';
   try { history.replaceState(null, '', `#${viewSlug(id)}`); } catch (error) { location.hash = viewSlug(id); }
+  renderAll();
+}
+// Double-clicking an element opens the view that details it, keeping a trail
+// back to where you came from.
+function drillInto(id) {
+  const element = elementById(id); if (!element) return;
+  const target = detailOf(element);
+  if (!target) {
+    state.selected = { type: 'element', id }; state.tab = 'inspect'; state.panelOpen = true;
+    applySelection($('canvas-inner').querySelector('svg')); renderChrome(); renderPanel();
+    toast(`${element.label || 'This element'} has no detail view yet. Pick one under Detail view in the card.`);
+    return;
+  }
+  if (target === state.viewId) { toast('This is already its detail view.'); return; }
+  state.trail = [...state.trail, { viewId: state.viewId, element: id }];
+  selectView(target, { keepTrail: true });
+}
+function goBack(levels = 1) {
+  if (!state.trail.length) return;
+  const steps = Math.max(1, Math.min(state.trail.length, typeof levels === 'number' ? levels : 1));
+  const step = state.trail[state.trail.length - steps];
+  state.trail = state.trail.slice(0, state.trail.length - steps);
+  selectView(step.viewId, { keepTrail: true });
+  state.selected = { type: 'element', id: step.element }; state.tab = 'inspect';
   renderAll();
 }
 function focusElement(id) {
   const view = currentView();
   const here = view.type === 'sequence' ? (view.participants || []).includes(id) : (view.nodes || []).some((node) => node.ref === id);
-  if (!here) { const other = viewsOfElement(state.model, id)[0]; if (other) { state.viewId = other.id; state.fitted = false; state.run = null; } }
+  if (!here) { const other = viewsOfElement(state.model, id)[0]; if (other) { state.viewId = other.id; state.fitted = false; state.run = null; state.trail = []; } }
   state.selected = { type: 'element', id }; state.tab = 'inspect'; state.panelOpen = true;
   renderAll();
 }
@@ -606,7 +643,8 @@ function renderHead() {
     ? `${view.viewpoint} over ${plural(count, 'element')} and ${plural(relCount, 'relationship')}, drawn from the shared repository.`
     : `A ${VIEW_TYPES[view.type].label} of ${plural(count, view.type === 'sequence' ? 'participant' : 'element')} and ${plural(relCount, view.type === 'sequence' ? 'message' : 'relationship')}, drawn from the shared repository.`);
   add(head,
-    h('div', { class: 'kicker', style: `--fam:${style.tone}` }, h('span', { class: 'chip-ico' }, icon(style.icon)), h('span', { text: VIEW_TYPES[view.type].label })),
+    h('div', { class: 'kicker', style: `--fam:${style.tone}` }, h('span', { class: 'chip-ico' }, icon(style.icon)), h('span', { text: VIEW_TYPES[view.type].label }),
+      state.trail.length ? h('span', { text: `· detail of ${elementById(state.trail[state.trail.length - 1].element)?.label || 'element'}` }) : null),
     h('h1', { text: view.title }),
     h('p', { text: about }));
 }
@@ -623,9 +661,26 @@ function renderCanvas() {
   const svg = inner.querySelector('svg');
   if (!state.fitted) fit();
   applyTransform();
+  decorateDrill(svg);
   applySelection(svg);
   drawTokens(svg);
   renderDock();
+}
+// A small badge marks every node that opens a detail view on double-click.
+function decorateDrill(svg) {
+  if (!svg || !rendered?.layout?.nodes) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const node of rendered.layout.nodes) {
+    const target = detailOf(node.element); if (!target) continue;
+    const group = [...svg.querySelectorAll('.ea-node')].find((entry) => entry.dataset.id === node.id); if (!group) continue;
+    const cx = node.x + node.w - 1; const cy = node.y + node.h - 1;
+    const badge = document.createElementNS(NS, 'g'); badge.setAttribute('class', 'ea-drill');
+    const title = document.createElementNS(NS, 'title'); title.textContent = `Double-click to open ${viewTitle(target)}`;
+    const circle = document.createElementNS(NS, 'circle'); circle.setAttribute('cx', cx); circle.setAttribute('cy', cy); circle.setAttribute('r', 8);
+    const arrow = document.createElementNS(NS, 'path'); arrow.setAttribute('d', `M${cx - 3} ${cy + 3}L${cx + 3} ${cy - 3}M${cx - 1.5} ${cy - 3}H${cx + 3}V${cy + 1.5}`);
+    badge.append(title, circle, arrow); group.append(badge);
+    group.setAttribute('aria-label', `${group.getAttribute('aria-label')}. Opens ${viewTitle(target)}`);
+  }
 }
 // The free area for the diagram: below the page heading, above the dock, and
 // left of the details card when it is open.
@@ -682,6 +737,7 @@ function applySelection(svg) {
 
 // Pointer handling: drag the background to pan, drag a node to move it on the grid.
 const pointer = { mode: null, startX: 0, startY: 0, moved: false, target: null, origin: null };
+const lastClick = { id: null, at: 0 };
 function gridTarget(x, y) {
   const layout = rendered.layout;
   const axis = (key, center, value) => {
@@ -736,6 +792,11 @@ $('canvas').addEventListener('pointerup', (event) => {
   if (!target) { state.selected = null; }
   else if (target.classList.contains('ea-node')) {
     if (state.run && tryFire(target.dataset.id)) return;
+    // The canvas captures the pointer, so a native dblclick lands on the canvas;
+    // two clicks on one node within the double-click window open its detail view.
+    const now = performance.now();
+    if (lastClick.id === target.dataset.id && now - lastClick.at < 400) { lastClick.id = null; drillInto(target.dataset.id); return; }
+    lastClick.id = target.dataset.id; lastClick.at = now;
     state.selected = { type: 'element', id: target.dataset.id };
   } else if (target.dataset.id) state.selected = { type: 'relationship', id: target.dataset.id };
   if (state.selected) { state.tab = 'inspect'; state.panelOpen = true; }
@@ -928,7 +989,9 @@ function renderInspect(panel) {
   doc.value = element.doc || '';
   add(panel, h('div', { class: 'eyebrow' }, h('span', { class: 'dot', style: `--tone: var(--${toneOf(element)})` }), h('span', { text: `${spec.label} · ${LAYERS[layerOf(element)].label}` })),
     h('h2', { text: element.label || spec.label }),
-    element.doc ? h('p', { text: element.doc }) : null);
+    element.doc ? h('p', { text: element.doc }) : null,
+    detailOf(element) ? h('button', { class: 'item', type: 'button', style: 'background:var(--raise)', onclick: () => drillInto(element.id) },
+      h('span', { class: 'dot', style: 'background:var(--accent)' }), h('span', { class: 'body' }, h('b', { text: `Open ${viewTitle(element.detail)}` }), h('span', { text: 'Its detail view. Double-click the node to open it too.' })), icon('drill')) : null);
   const out = state.model.relationships.filter((rel) => rel.from === element.id); const into = state.model.relationships.filter((rel) => rel.to === element.id);
   const views = viewsOfElement(state.model, element.id);
   const tasks = generateTasks(state.model).tasks.filter((task) => task.trace.element === element.id);
@@ -938,7 +1001,9 @@ function renderInspect(panel) {
     h('div', { class: 'stat' }, h('b', { text: String(views.length) }), h('span', { text: views.length === 1 ? 'view' : 'views' }))));
   if (into.length) add(panel, section('Used by', into.length), h('div', { class: 'list' }, into.map((rel) => relationItem(rel, element.id))));
   if (out.length) add(panel, section('Uses', out.length), h('div', { class: 'list' }, out.map((rel) => relationItem(rel, element.id))));
-  add(panel, section('Edit'), field('Label', label), field('Kind', kind), field('Documentation', doc));
+  const detail = h('select', { id: 'el-detail', onchange: (event) => { if (event.target.value) element.detail = event.target.value; else delete element.detail; commit(event.target.value ? `Double-click ${element.label || 'it'} to open ${viewTitle(event.target.value)}` : 'Detail view removed'); } },
+    h('option', { value: '', text: 'None', selected: !element.detail }), state.model.views.map((entry) => h('option', { value: entry.id, text: entry.title, selected: entry.id === element.detail })));
+  add(panel, section('Edit'), field('Label', label), field('Kind', kind), field('Documentation', doc), field('Detail view (opens on double-click)', detail));
   if (spec.shape === 'classifier') {
     const members = [...(element.attributes || []).map(attributeText), ...(element.methods || []).map(methodText)];
     add(panel, section('Members', members.length), members.length ? h('pre', { class: 'code', style: 'flex:none;min-height:0', text: members.join('\n') }) : h('p', { class: 'muted', text: 'No members yet. Add attributes and methods in the Model panel.' }));
@@ -1102,6 +1167,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (typing(event.target)) return;
   if (event.key === '/') { event.preventDefault(); $('search').focus(); }
+  else if (event.key === 'Backspace' && state.trail.length) { event.preventDefault(); goBack(); }
   else if (event.key === '[' || event.key === ']') {
     const views = state.model.views; const index = views.findIndex((view) => view.id === state.viewId);
     selectView(views[(index + (event.key === ']' ? 1 : -1) + views.length) % views.length].id);

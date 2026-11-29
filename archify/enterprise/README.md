@@ -38,6 +38,11 @@ keeps your edits in that browser's local storage.
 - **Canvas**: the diagram fills the page under its heading. Drag the
   background to pan, scroll to zoom, click a node or relationship to inspect
   it, and drag a node to another grid cell. Zoom and fit sit bottom-left.
+- **Drill down**: double-click a node to open its detail view, such as the
+  *Collect payment* task opening the *Authorise and capture payment*
+  activity. Nodes with a detail view carry a small arrow badge; the back
+  arrow in the top bar (or Backspace) returns. Set an element's detail view
+  in the details card, or as `"detail": "<view id>"` in the model.
 - **Composer** (bottom): type a label, pick a kind that fits the current view,
   and press Enter to add an element.
 - **Details card** (right): with nothing selected, an overview of the
