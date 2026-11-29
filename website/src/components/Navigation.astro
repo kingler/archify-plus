@@ -14,11 +14,12 @@ const identities = {
   community: { en: '/ community', zh: '/ 社区包', label: 'Archify home' },
 };
 const identity = home ? undefined : identities[page];
-const guideKeys: Record<string, string> = { guide: 'navGuide', gallery: 'navProof', start: 'navStart', community: 'navCommunity' };
+const guideKeys: Record<string, string> = { guide: 'navGuide', gallery: 'navProof', start: 'navStart', community: 'navCommunity', enterprise: 'navEnterprise' };
 const links = [
   { page: 'guide', en: 'Guide', zh: '场景指南' },
   { page: 'gallery', en: 'Proof Lab', zh: '验证作品集' },
   { page: 'start', en: 'Get started', zh: '开始使用' },
+  { page: 'enterprise', en: 'Enterprise', zh: '企业架构' },
   { page: 'community', en: 'Community', zh: '社区包' },
 ];
 ---
