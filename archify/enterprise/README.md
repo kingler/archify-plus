@@ -30,18 +30,28 @@ Paths below are relative to the Skill package root (`archify/` in the repository
 Open `enterprise/studio.html` in a browser. It loads the bundled example and
 keeps your edits in that browser's local storage.
 
-- **Views** (left): thirteen views over one repository, grouped by family.
-- **Canvas**: drag the background to pan, scroll to zoom, click a node or
-  relationship to inspect it, drag a node to another grid cell. `+ Element`
-  adds a kind that fits the current view.
-- **Inspect**: rename, re-kind, document, connect, or delete. A change applies
-  everywhere the element appears.
+- **Top bar**: the model name and current view (click it to switch views),
+  search across elements and views (press `/`), and the panel switches:
+  **Views**, **Check**, **Tasks**, **Code**, and **Model**. `[` and `]` step
+  through the views; the `···` menu holds the theme, Copy SVG, and Load
+  example.
+- **Canvas**: the diagram fills the page under its heading. Drag the
+  background to pan, scroll to zoom, click a node or relationship to inspect
+  it, and drag a node to another grid cell. Zoom and fit sit bottom-left.
+- **Composer** (bottom): type a label, pick a kind that fits the current view,
+  and press Enter to add an element.
+- **Details card** (right): with nothing selected, an overview of the
+  repository, the model check, and every view grouped by family. Select an
+  element to see what uses it and what it uses, then rename, re-kind,
+  document, connect, or delete it. A change applies everywhere the element
+  appears. The panel button in the top bar hides the card.
+- **Check**: every error and warning in the model.
 - **Code**: pick a target, read the files, copy one or all.
 - **Tasks**: the delivery plan by ADM phase; click a task to jump to the
   element it traces to. Copy as Markdown, CSV, JSON, or a GOAL agent program.
 - **Model**: the typed JSON itself. Edit and apply, or open a file.
-- **Run tokens** (activity, BPMN, and state views): step a token run on the
-  diagram. Dashed nodes can fire; unguarded branches ask you to choose.
+- **Run** (activity, BPMN, and state views): the composer becomes a token-run
+  control. Dashed nodes can fire; unguarded branches ask you to choose.
 
 Or use the CLI:
 
