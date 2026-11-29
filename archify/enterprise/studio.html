@@ -9,149 +9,314 @@
 <body>
 <title>Archify Enterprise Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
-/* Layout: one technical canvas with a view rail on the left and one evidence panel on the right (DESIGN.md, "The Evidence Console"). */
+/* Layout: a full-bleed map. A slim top bar carries the model name, the current
+   view, search, and the panel switches; the diagram fills the page under a
+   page heading; one floating card on the right holds the details; zoom sits
+   bottom-left and the composer bottom-centre. Neutral surfaces leave colour to
+   the notation, which keeps its ArchiMate layer tones. */
 :root {
-  --bg: #020617; --mask: #0f172a; --text: #ffffff; --text-muted: #94a3b8; --text-dim: #64748b; --border: #1e293b;
-  --control: rgba(15, 23, 42, 0.8); --control-border: #334155; --control-text: #e2e8f0; --accent: #22d3ee; --good: #34d399; --warn: #fbbf24; --bad: #fb7185;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg: #0f0f0f; --grid: #232323; --ink: 255, 255, 255;
+  --surface: #191919; --surface-hover: #1e1e1e; --raise: #232323; --raise-2: #2b2b2b;
+  --hair: rgba(var(--ink), .06); --hair-2: rgba(var(--ink), .1);
+  --text: #ececec; --text-2: #b4b4b4; --text-3: #8b8b8b; --text-4: #5c5c5c;
+  --on: #ececec; --on-hover: #fff; --on-text: #0f0f0f;
+  --accent: #7aa7ff; --good: #6fd7a8; --warn: #f0c36b; --bad: #f28b8b;
+  --good-bg: rgba(111, 215, 168, .08); --warn-bg: rgba(240, 195, 107, .08); --bad-bg: rgba(242, 139, 139, .08);
   --frontend: #22d3ee; --backend: #34d399; --database: #a78bfa; --cloud: #fbbf24; --security: #fb7185; --messagebus: #fb923c; --external: #94a3b8;
-  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --r-precise: 0.2rem; --r-control: 0.5rem; --r-panel: 1rem;
+  --fam-enterprise: #8fb4ff; --fam-process: #f0c36b; --fam-interaction: #f19ac7; --fam-structure: #6fd7a8;
+  --menu-bg: rgba(26, 26, 26, .96); --elev: rgba(26, 26, 26, .86); --scrim: rgba(0, 0, 0, .45);
+  --shadow-card: 0 1px 0 rgba(var(--ink), .035) inset, 0 12px 32px -20px rgba(0, 0, 0, .95);
+  --shadow-float: 0 0 0 1px rgba(var(--ink), .05), 0 24px 64px -24px rgba(0, 0, 0, .9);
+  --ring: rgba(var(--ink), .88); --focus-bg: rgba(var(--ink), .16);
+  --r-card: 20px; --r-panel: 24px; --r-ctl: 12px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --panel-w: 380px; --gutter: 16px;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
-  --bg: #f4f5f7; --mask: #ffffff; --text: #111827; --text-muted: #5b6474; --text-dim: #7b8494; --border: #e5e7eb;
-  --control: rgba(255, 255, 255, 0.92); --control-border: #cbd5e1; --control-text: #334155; --accent: #0891b2; --good: #059669; --warn: #b45309; --bad: #e11d48;
+  --bg: #f3f3f1; --grid: #d2d2ce; --ink: 0, 0, 0;
+  --surface: #ffffff; --surface-hover: #fbfbfa; --raise: #ebebe8; --raise-2: #e0e0dc;
+  --hair: rgba(0, 0, 0, .09); --hair-2: rgba(0, 0, 0, .15);
+  --text: #161616; --text-2: #3f3f3f; --text-3: #595959; --text-4: #666666;
+  --on: #161616; --on-hover: #000; --on-text: #fff;
+  --accent: #1f5fd6; --good: #1a8a5b; --warn: #946000; --bad: #c94a4a;
+  --good-bg: rgba(26, 138, 91, .12); --warn-bg: rgba(217, 160, 40, .16); --bad-bg: rgba(201, 74, 74, .1);
   --frontend: #0891b2; --backend: #059669; --database: #7c3aed; --cloud: #d97706; --security: #e11d48; --messagebus: #ea580c; --external: #64748b;
+  --fam-enterprise: #3b6fd1; --fam-process: #a8710c; --fam-interaction: #c43c86; --fam-structure: #1a8a5b;
+  --menu-bg: rgba(255, 255, 255, .97); --elev: rgba(255, 255, 255, .92); --scrim: rgba(20, 20, 20, .32);
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .06), 0 12px 28px -18px rgba(0, 0, 0, .3);
+  --shadow-float: 0 0 0 1px rgba(0, 0, 0, .1), 0 20px 48px -22px rgba(0, 0, 0, .4);
+  --ring: rgba(0, 0, 0, .85); --focus-bg: rgba(0, 0, 0, .14);
   color-scheme: light;
 } }
 :root[data-theme="light"] {
-  --bg: #f4f5f7; --mask: #ffffff; --text: #111827; --text-muted: #5b6474; --text-dim: #7b8494; --border: #e5e7eb;
-  --control: rgba(255, 255, 255, 0.92); --control-border: #cbd5e1; --control-text: #334155; --accent: #0891b2; --good: #059669; --warn: #b45309; --bad: #e11d48;
+  --bg: #f3f3f1; --grid: #d2d2ce; --ink: 0, 0, 0;
+  --surface: #ffffff; --surface-hover: #fbfbfa; --raise: #ebebe8; --raise-2: #e0e0dc;
+  --hair: rgba(0, 0, 0, .09); --hair-2: rgba(0, 0, 0, .15);
+  --text: #161616; --text-2: #3f3f3f; --text-3: #595959; --text-4: #666666;
+  --on: #161616; --on-hover: #000; --on-text: #fff;
+  --accent: #1f5fd6; --good: #1a8a5b; --warn: #946000; --bad: #c94a4a;
+  --good-bg: rgba(26, 138, 91, .12); --warn-bg: rgba(217, 160, 40, .16); --bad-bg: rgba(201, 74, 74, .1);
   --frontend: #0891b2; --backend: #059669; --database: #7c3aed; --cloud: #d97706; --security: #e11d48; --messagebus: #ea580c; --external: #64748b;
+  --fam-enterprise: #3b6fd1; --fam-process: #a8710c; --fam-interaction: #c43c86; --fam-structure: #1a8a5b;
+  --menu-bg: rgba(255, 255, 255, .97); --elev: rgba(255, 255, 255, .92); --scrim: rgba(20, 20, 20, .32);
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .06), 0 12px 28px -18px rgba(0, 0, 0, .3);
+  --shadow-float: 0 0 0 1px rgba(0, 0, 0, .1), 0 20px 48px -22px rgba(0, 0, 0, .4);
+  --ring: rgba(0, 0, 0, .85); --focus-bg: rgba(0, 0, 0, .14);
   color-scheme: light;
 }
 :root[data-preset="blueprint"] {
-  --bg: #030711; --mask: #07101e; --text: #f5fbff; --text-muted: #9eb0c7; --text-dim: #6a7f9a; --border: #1d3350;
-  --control: rgba(6, 14, 28, 0.78); --control-border: #2c4564; --control-text: #dbe7f5; --accent: #67e8f9; --good: #5eead4; --warn: #fcd34d; --bad: #fda4af;
-  --frontend: #67e8f9; --backend: #5eead4; --database: #c4b5fd; --cloud: #fcd34d; --security: #fda4af; --messagebus: #fdba74; --external: #9eb0c7;
-  --r-control: 0.2rem; --r-panel: 0.2rem; color-scheme: dark;
+  --bg: #030711; --grid: #13233a; --ink: 220, 235, 255;
+  --surface: #07101e; --surface-hover: #0a1628; --raise: #0d1b30; --raise-2: #13243d;
+  --text: #f5fbff; --text-2: #c3d2e4; --text-3: #9eb0c7; --text-4: #6a7f9a;
+  --on: #dbe7f5; --on-hover: #fff; --on-text: #030711; --accent: #67e8f9;
+  --menu-bg: rgba(7, 16, 30, .96); --elev: rgba(7, 16, 30, .86);
+  --r-card: 4px; --r-panel: 4px; --r-ctl: 3px; color-scheme: dark;
 }
+
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 12px; line-height: 1.55; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 *, *::before, *::after { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; color: inherit; }
-.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px; gap: 12px; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin-right: auto; }
-.brand h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.brand span { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--r-control); background: var(--control); color: var(--control-text); cursor: pointer; white-space: nowrap; transition: border-color .15s, background .15s; }
-.btn:hover { border-color: var(--accent); }
-.btn:focus-visible, .tab:focus-visible, .view-link:focus-visible, .chip:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .task:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.btn.small { min-height: 26px; padding: 0 8px; font-size: 11px; }
-.btn.danger:hover { border-color: var(--bad); color: var(--bad); }
-.btn:disabled { opacity: .45; cursor: default; }
-.work { display: grid; grid-template-columns: 232px minmax(0, 1fr) 388px; gap: 12px; min-height: 0; }
-.pane { min-height: 0; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-panel); background: color-mix(in srgb, var(--mask) 50%, transparent); overflow: hidden; display: flex; flex-direction: column; }
-.label { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
-.rail { overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
-.rail section { display: flex; flex-direction: column; gap: 4px; }
-.view-link { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--r-control); background: none; text-align: left; cursor: pointer; color: var(--control-text); }
-.view-link:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.view-link[aria-current="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); }
-.view-link small { margin-left: auto; color: var(--text-dim); font-size: 10px; }
-.dot { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--tone, var(--external)); }
-.search { width: 100%; min-height: 32px; padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--r-control); background: var(--mask); }
-.stage { position: relative; }
-.canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; background: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--text-muted) 16%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
+button { cursor: pointer; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+
+/* ---- Top bar ---- */
+.top { display: flex; align-items: center; gap: 12px; padding: 12px max(var(--gutter), env(safe-area-inset-right, 0px)) 8px max(var(--gutter), env(safe-area-inset-left, 0px)); position: relative; z-index: 6; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 0; overflow: hidden; }
+.logo { width: 26px; height: 26px; flex: none; color: var(--text); }
+.brand-name { font-weight: 600; font-size: 15px; white-space: nowrap; letter-spacing: -.01em; }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-3); font-size: 15px; }
+.crumb { min-width: 0; padding: 4px 6px; border: 0; border-radius: 8px; background: none; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.crumb:hover { background: var(--hair); color: var(--text); }
+.crumb.current { color: var(--text); font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.crumb-sep { color: var(--text-4); }
+.search-wrap { position: relative; flex: 0 1 520px; min-width: 200px; }
+.search { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px 0 16px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); color: var(--text-3); }
+.search:focus-within { box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-card); }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; color: var(--text); font-size: 14px; }
+.search input::placeholder { color: var(--text-3); }
+kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; background: var(--raise); color: var(--text-3); font: 500 11px var(--mono); }
+.results { position: absolute; left: 0; right: 0; top: calc(100% + 8px); max-height: min(440px, 70vh); overflow-y: auto; padding: 6px; border-radius: 16px; background: var(--menu-bg); box-shadow: var(--shadow-float); backdrop-filter: blur(16px); }
+.results .group { padding: 8px 10px 4px; color: var(--text-4); font-size: 11px; font-weight: 500; }
+.result { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; color: var(--text); }
+.result[aria-selected="true"], .result:hover { background: var(--hair); }
+.result small { margin-left: auto; color: var(--text-3); font-size: 12px; white-space: nowrap; }
+.result .empty { color: var(--text-3); }
+.actions { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; justify-content: flex-end; }
+.nav { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font-size: 14px; white-space: nowrap; transition: background .15s, color .15s; }
+.nav:hover { background: var(--hair); color: var(--text); }
+.nav[aria-pressed="true"], .nav[aria-expanded="true"] { background: var(--hair-2); color: var(--text); }
+.nav.icon { width: 36px; padding: 0; justify-content: center; }
+.badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--raise-2); color: var(--text); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.badge.bad { background: var(--bad); color: var(--on-text); }
+.badge.warn { background: var(--warn); color: var(--on-text); }
+.badge.good { background: var(--good); color: var(--on-text); }
+
+/* ---- Work area ---- */
+.work { position: relative; min-height: 0; overflow: hidden; }
+.canvas { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; background: var(--bg); background-image: radial-gradient(var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
 .canvas.is-panning { cursor: grabbing; }
 .canvas-inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .canvas-inner svg { display: block; background: transparent !important; }
 .canvas-inner svg .ea-canvas { fill: transparent; }
-.floating { position: absolute; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; }
-.floating.tl { left: 10px; top: 10px; right: 10px; }
-.floating.br { right: 10px; bottom: 10px; }
-.sim-status { display: inline-flex; align-items: center; min-height: 26px; padding: 0 8px; border-radius: var(--r-control); background: var(--control); border: 1px solid var(--control-border); color: var(--text-muted); font-size: 11px; }
-.popover { position: absolute; left: 10px; top: 46px; z-index: 3; width: min(300px, calc(100% - 20px)); padding: 12px; border: 1px solid var(--control-border); border-radius: var(--r-control); background: var(--mask); box-shadow: 0 18px 48px rgba(0, 0, 0, .3); display: flex; flex-direction: column; gap: 8px; }
-.tabs { display: flex; border-bottom: 1px solid var(--border); }
-.tab { flex: 1; min-height: 38px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-muted); cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
-.panel { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.panel h2 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.panel p { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.field input, .field select, .field textarea, .popover input, .popover select { width: 100%; min-height: 32px; padding: 6px 8px; border: 1px solid var(--control-border); border-radius: var(--r-control); background: var(--mask); }
-.field textarea { min-height: 64px; resize: vertical; }
+/* The page heading names the view, so the diagram's own title stays out of the Studio. */
+.canvas-inner .ea-kicker, .canvas-inner .ea-title { display: none; }
+.canvas-inner .ea-svg[data-theme] { font-family: var(--sans); }
+.canvas-inner .ea-svg[data-theme="dark"] { --bg: #0f0f0f; --mask: #191919; --text: #ececec; --text-muted: #8b8b8b; --text-dim: #5c5c5c; --lane-stroke: #2e2e2e; --arrow: #6e6e6e; --focus: #7aa7ff; }
+.canvas-inner .ea-svg[data-theme="light"] { --bg: #f3f3f1; --mask: #ffffff; --text: #161616; --text-muted: #595959; --text-dim: #666666; --lane-stroke: #d2d2ce; --arrow: #8d8d8d; --focus: #1f5fd6; }
+.canvas-inner .ea-svg .ea-label { font-weight: 600; }
+.canvas-inner .ea-drill circle { fill: var(--focus); stroke: var(--bg); stroke-width: 2; }
+.canvas-inner .ea-drill path { fill: none; stroke: var(--bg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-inner .ea-node:hover .ea-drill circle { stroke-width: 3; }
+.crumb.back { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--text-2); }
+
+.page-head { position: absolute; left: max(var(--gutter), env(safe-area-inset-left, 0px)); top: 8px; z-index: 2; max-width: min(640px, calc(100% - var(--panel-w) - 64px)); pointer-events: none; padding-left: 14px; }
+.page-head > * { pointer-events: auto; }
+.kicker { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 14px; }
+.kicker .chip-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: color-mix(in srgb, var(--fam) 16%, transparent); color: var(--fam); }
+.kicker .chip-ico svg.i { width: 13px; height: 13px; }
+.page-head h1 { margin: 4px 0 6px; font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
+.page-head p { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+
+.zoom { position: absolute; left: max(var(--gutter), env(safe-area-inset-left, 0px)); bottom: max(var(--gutter), env(safe-area-inset-bottom, 0px)); z-index: 3; display: flex; gap: 2px; padding: 4px; border-radius: 14px; background: var(--elev); box-shadow: var(--shadow-card); backdrop-filter: blur(12px); }
+.zoom button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--text-2); }
+.zoom button:hover { background: var(--hair); color: var(--text); }
+
+.dock { position: absolute; left: 50%; bottom: max(var(--gutter), env(safe-area-inset-bottom, 0px)); transform: translateX(calc(-50% - var(--dock-shift, 0px))); z-index: 3; width: min(640px, calc(100% - 140px - var(--dock-shift, 0px) * 2)); display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 8px 8px 20px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-float); transition: transform .3s var(--ease), width .3s var(--ease); }
+.dock input { flex: 1; min-width: 60px; height: 40px; border: 0; background: none; outline: none; font-size: 15px; color: var(--text); }
+.dock input::placeholder { color: var(--text-3); }
+.dock select { height: 32px; max-width: 200px; padding: 0 28px 0 12px; border: 0; border-radius: 999px; background: var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4l3 3 3-3' fill='none' stroke='%238b8b8b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center; color: var(--text-2); font-size: 13px; appearance: none; }
+.dock .status { flex: 1; min-width: 0; color: var(--text-2); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.dock .status .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+.dock .hint { flex: 1; color: var(--text-3); font-size: 14px; }
+.go { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--on); color: var(--on-text); transition: background .15s, transform .15s; }
+.go:hover { background: var(--on-hover); }
+.go:disabled { opacity: .35; cursor: default; }
+.go svg.i { width: 18px; height: 18px; stroke-width: 2; }
+
+/* ---- Buttons and small controls ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--raise); color: var(--text); white-space: nowrap; font-size: 13px; font-weight: 500; transition: background .15s; }
+.btn:hover { background: var(--raise-2); }
+.btn.solid { background: var(--on); color: var(--on-text); }
+.btn.solid:hover { background: var(--on-hover); }
+.btn.ghost { background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--hair); color: var(--text); }
+.btn.small { min-height: 28px; padding: 0 11px; font-size: 12px; }
+.btn.danger { color: var(--bad); }
+.btn.danger:hover { background: var(--bad-bg); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn svg.i { width: 14px; height: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--raise); color: var(--text-2); font-size: 12px; }
+.chip:hover { color: var(--text); }
+.chip[aria-pressed="true"] { background: var(--on); color: var(--on-text); }
+.chip.static { cursor: default; font-family: var(--mono); font-size: 11px; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--text-4)); }
+
+/* ---- Menus ---- */
+.menu { position: absolute; z-index: 8; width: 340px; max-height: min(560px, calc(100% - 24px)); overflow-y: auto; padding: 6px; border-radius: 16px; background: var(--menu-bg); box-shadow: var(--shadow-float); backdrop-filter: blur(16px); }
+.menu .group { padding: 10px 10px 4px; color: var(--text-4); font-size: 11px; font-weight: 500; }
+.menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; color: var(--text); font-size: 13px; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--hair); outline: none; }
+.menu-item[aria-current="true"] { background: var(--hair-2); }
+.menu-item > span:not(.dot) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-item small { margin-left: auto; color: var(--text-3); font-size: 12px; white-space: nowrap; }
+.menu-item svg.i { color: var(--text-3); }
+.menu hr { border: 0; border-top: 1px solid var(--hair); margin: 6px 4px; }
+.menu .foot { padding: 8px 10px 4px; color: var(--text-4); font-size: 11px; display: flex; gap: 6px; align-items: center; }
+
+/* ---- Side card ---- */
+.side { position: absolute; z-index: 4; top: 4px; right: max(var(--gutter), env(safe-area-inset-right, 0px)); bottom: max(var(--gutter), env(safe-area-inset-bottom, 0px)); width: var(--panel-w); display: flex; flex-direction: column; border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-float); overflow: hidden; transition: transform .3s var(--ease), opacity .2s; }
+.side[data-open="false"] { transform: translateX(calc(100% + 32px)); opacity: 0; pointer-events: none; }
+.side-head { display: flex; align-items: center; gap: 10px; padding: 18px 16px 6px 24px; }
+.side-head .title { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; flex: 1; min-width: 0; }
+.side-head .title svg.i { color: var(--text-2); }
+.side-head .close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: none; color: var(--text-3); }
+.side-head .close:hover { background: var(--hair); color: var(--text); }
+.panel { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+.panel h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.panel p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.panel .muted { color: var(--text-3); font-size: 13px; }
+.section { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; color: var(--text-2); font-size: 14px; font-weight: 500; }
+.section small { color: var(--text-4); font-weight: 400; font-size: 13px; }
+.section .grow { flex: 1; }
+.eyebrow { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { padding: 12px 14px; border-radius: 14px; background: var(--raise); }
+.stat b { display: block; font-size: 22px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--text-3); font-size: 13px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { color: var(--text-3); font-size: 12px; font-weight: 500; }
+.field input, .field select, .field textarea { width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid transparent; border-radius: var(--r-ctl); background: var(--raise); outline: none; font-size: 13px; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--hair-2); background: var(--surface-hover); }
+.field textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .row > .grow { flex: 1; min-width: 120px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 8px; border: 1px solid var(--control-border); border-radius: 999px; background: none; color: var(--control-text); font-size: 11px; cursor: pointer; }
-.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.chip.static { cursor: default; }
-.list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.link { display: block; width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--r-control); background: none; text-align: left; cursor: pointer; color: var(--control-text); overflow-wrap: anywhere; }
-.link:hover { border-color: var(--accent); }
-.link b { font-weight: 600; color: var(--text); }
-.link em { font-style: normal; color: var(--text-muted); }
-pre.code { margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--mask); overflow: auto; font-size: 11px; line-height: 1.5; white-space: pre; tab-size: 2; flex: 1; min-height: 160px; }
-textarea.source { flex: 1; min-height: 240px; width: 100%; padding: 12px; border: 1px solid var(--control-border); border-radius: var(--r-control); background: var(--mask); font-size: 11px; line-height: 1.5; white-space: pre; resize: none; }
-.diag { padding: 6px 8px; border-left: 2px solid var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); border-radius: 0 var(--r-precise) var(--r-precise) 0; overflow-wrap: anywhere; }
-.diag.error { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
-.diag.ok { border-left-color: var(--good); background: color-mix(in srgb, var(--good) 8%, transparent); }
-.task { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-control); background: none; text-align: left; cursor: pointer; }
-.task:hover { border-color: var(--accent); }
-.task .head { display: flex; gap: 8px; align-items: baseline; }
-.task .id { color: var(--accent); font-weight: 700; font-size: 11px; flex: none; }
-.task .title { color: var(--text); overflow-wrap: anywhere; }
-.task .meta { color: var(--text-muted); font-size: 11px; }
-.phase { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
-.phase b { font-size: 12px; font-weight: 600; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.stat { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-control); }
-.stat b { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.legend-svg { width: 100%; height: auto; }
-.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 8px 14px; border: 1px solid var(--control-border); border-radius: var(--r-control); background: var(--mask); z-index: 20; box-shadow: 0 18px 48px rgba(0, 0, 0, .3); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-@media (max-width: 1100px) { .work { grid-template-columns: 200px minmax(0, 1fr) 320px; } }
+.connect select { min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--r-ctl); background: var(--raise); font-size: 12px; }
+.list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 12px; margin: 0 -12px; width: calc(100% + 24px); border: 0; border-radius: 12px; background: none; text-align: left; color: var(--text); }
+button.item:hover { background: var(--hair); }
+.item[aria-current="true"] { background: var(--hair); }
+.item .dot { margin-top: 6px; }
+.item .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.item .body b { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.item .body span { color: var(--text-3); font-size: 13px; overflow-wrap: anywhere; }
+.item .aside { color: var(--text-3); font-size: 12px; white-space: nowrap; padding-top: 2px; }
+.rel b { font-weight: 500; }
+.rel em { font-style: normal; color: var(--text-3); }
+.callout { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--raise); font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.callout .dot { margin-top: 6px; }
+.callout.warning { background: var(--warn-bg); } .callout.warning .dot { background: var(--warn); }
+.callout.error { background: var(--bad-bg); } .callout.error .dot { background: var(--bad); }
+.callout.ok { background: var(--good-bg); } .callout.ok .dot { background: var(--good); }
+.recent { padding: 16px; border-radius: 18px; background: var(--good-bg); display: flex; flex-direction: column; gap: 10px; }
+pre.code { margin: 0; padding: 14px; border-radius: 14px; background: var(--raise); overflow: auto; font: 11.5px/1.55 var(--mono); white-space: pre; tab-size: 2; flex: 1; min-height: 180px; }
+textarea.source { flex: 1; min-height: 280px; width: 100%; padding: 14px; border: 1px solid transparent; border-radius: 14px; background: var(--raise); outline: none; font: 11.5px/1.55 var(--mono); white-space: pre; resize: none; }
+textarea.source:focus { border-color: var(--hair-2); }
+.task { display: flex; flex-direction: column; gap: 3px; width: calc(100% + 24px); margin: 0 -12px; padding: 10px 12px; border: 0; border-radius: 12px; background: none; text-align: left; color: var(--text); }
+.task:hover { background: var(--hair); }
+.task .head { display: flex; gap: 10px; align-items: baseline; }
+.task .id { color: var(--text-3); font: 600 11px var(--mono); flex: none; }
+.task .title { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.task .meta { color: var(--text-3); font-size: 12px; padding-left: 0; }
+.phase { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; }
+.phase .tag { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--raise-2); font: 600 11px var(--mono); }
+.phase b { font-size: 14px; font-weight: 500; }
+.legend { display: flex; flex-direction: column; gap: 2px; }
+.legend li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--hair); color: var(--text-2); font-size: 13px; }
+.legend li span:last-child { color: var(--text-3); }
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 10px 16px; border-radius: 12px; background: var(--on); color: var(--on-text); font-size: 13px; font-weight: 500; z-index: 20; box-shadow: var(--shadow-float); max-width: calc(100% - 32px); }
+
+@media (max-width: 1720px) { .crumbs .crumb:not(.current):not(.back), .crumbs .crumb-sep { display: none; } }
+@media (max-width: 1500px) { .nav .lbl { display: none; } .nav { padding: 0 9px; } }
+@media (max-width: 1100px) { :root { --panel-w: 340px; } }
 @media (max-width: 860px) {
   html, body { height: auto; }
-  .app { height: auto; }
-  .work { grid-template-columns: minmax(0, 1fr); }
-  .rail { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 16px; }
-  .rail section { flex-direction: row; align-items: center; flex: none; }
-  .rail .elements { display: none; }
-  .view-link { width: auto; white-space: nowrap; }
-  .stage { height: 62vh; min-height: 320px; }
-  .side { min-height: 420px; max-height: 80vh; }
-  .btn, .tab { min-height: 2.75rem; }
+  .app { height: auto; display: block; }
+  .top { flex-wrap: wrap; row-gap: 10px; }
+  .brand { flex: 1 1 100%; }
+  .actions { flex: 1 1 100%; order: 2; justify-content: flex-start; }
+  #more-btn { margin-left: auto; }
+  .search-wrap { order: 3; flex: 1 1 100%; min-width: 0; }
+  .work { --stage-h: max(460px, 72vh); overflow: visible; }
+  .canvas { position: relative; inset: auto; height: var(--stage-h); }
+  .page-head { max-width: calc(100% - 32px); }
+  .page-head h1 { font-size: 24px; }
+  .page-head p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .zoom { bottom: auto; top: calc(var(--stage-h) - 68px); }
+  .dock { width: auto; left: 16px; right: 16px; transform: none; bottom: auto; top: calc(var(--stage-h) - 144px); padding-left: 14px; }
+  .dock select { max-width: 120px; }
+  .side { position: relative; top: auto; right: auto; bottom: auto; width: auto; margin: 12px 16px 16px; }
+  .side[data-open="false"] { display: none; }
+  .panel { overflow: visible; }
+  .menu { left: 16px !important; right: 16px; width: auto !important; }
+  .nav, .zoom button { min-height: 44px; min-width: 44px; }
+  .nav { padding: 0 6px; gap: 5px; }
+  .actions { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div class="app" id="app">
-  <header class="bar">
-    <div class="brand"><h1>Archify Enterprise Studio</h1><span id="model-title"></span></div>
-    <button class="btn" id="theme-btn" type="button" title="Switch theme">Theme: <span id="theme-name">auto</span></button>
-    <button class="btn" id="export-svg" type="button" title="Copy this view as SVG">Copy SVG</button>
-    <button class="btn" id="reset-btn" type="button" title="Load the bundled example model">Load example</button>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.5 24 8l-11 5.5L2 8z" fill="currentColor"/><path d="m2 13 11 5.5L24 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity=".7"/><path d="m2 18 11 5.5L24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity=".4"/></svg>
+      <span class="brand-name" id="model-title"></span>
+      <nav class="crumbs" id="crumbs" aria-label="Current view"></nav>
+    </div>
+    <div class="search-wrap" id="search-wrap">
+      <label class="search">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr">Search elements and views</span>
+        <input id="search" type="search" autocomplete="off" placeholder="Search elements, views, kinds" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <div class="results" id="results" role="listbox" aria-label="Search results" hidden></div>
+    </div>
+    <nav class="actions" id="actions" aria-label="Panels"></nav>
   </header>
-  <main class="work">
-    <nav class="pane rail" id="rail" aria-label="Views and elements"></nav>
-    <section class="pane stage" aria-label="Diagram">
-      <div class="floating tl" id="canvas-tools"></div>
-      <div class="popover" id="add-popover" hidden></div>
-      <div class="canvas" id="canvas"><div class="canvas-inner" id="canvas-inner"></div></div>
-      <div class="floating br">
-        <button class="btn small" id="zoom-out" type="button" aria-label="Zoom out">−</button>
-        <button class="btn small" id="zoom-fit" type="button">Fit</button>
-        <button class="btn small" id="zoom-in" type="button" aria-label="Zoom in">+</button>
-      </div>
-    </section>
-    <aside class="pane side" aria-label="Details">
-      <div class="tabs" role="tablist" id="tabs"></div>
-      <div class="panel" id="panel" role="tabpanel"></div>
+  <main class="work" id="work">
+    <section class="canvas" id="canvas" aria-label="Diagram"><div class="canvas-inner" id="canvas-inner"></div></section>
+    <header class="page-head" id="page-head"></header>
+    <div class="menu" id="views-menu" role="menu" aria-label="Views" hidden></div>
+    <div class="menu" id="more-menu" role="menu" aria-label="More" hidden></div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="zoom-fit" type="button" aria-label="Fit to screen" title="Fit to screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="dock" id="dock"></div>
+    <aside class="side" id="side" aria-label="Details" data-open="true">
+      <div class="side-head" id="side-head"></div>
+      <div class="panel" id="panel" role="region" aria-live="off"></div>
     </aside>
   </main>
 </div>
@@ -589,6 +754,13 @@ function validateModel(model) {
     for (const key of ['relationships', 'exclude']) {
       for (const id of view[key] || []) if (!relIds.has(id)) error('dangling-reference', { view: view.id, target: id }, `View "${view.id}" ${key} lists "${id}", which is not a relationship.`, ['Use an existing relationship id.']);
     }
+  }
+  // An element may name a view that shows it in more detail: the Studio opens
+  // that view when the element is double-clicked.
+  const viewIds = new Set(views.filter((view) => view && typeof view === 'object').map((view) => view.id));
+  for (const element of elements) {
+    if (!element || typeof element !== 'object' || element.detail === undefined) continue;
+    if (typeof element.detail !== 'string' || !viewIds.has(element.detail)) error('dangling-reference', { element: element.id, target: element.detail }, `Element "${element.id}" detail ${JSON.stringify(element.detail)} is not a view.`, ['Point detail at an existing view id, or remove it.']);
   }
   for (const id of elementIds) {
     if (!placedAnywhere.has(id)) warning('unplaced-element', { element: id }, `Element "${id}" does not appear in any view.`, ['Place it in a view or remove it from the model.']);
@@ -2357,7 +2529,7 @@ function compileNative(model) {
   return (model.views || []).map((view) => compileView(model, view.id)).filter((entry) => entry?.diagram);
 }
 {
-const EXAMPLE = {"schema_version":1,"model_type":"enterprise","meta":{"title":"Order-to-Cash Platform","subtitle":"One repository, twelve consistent views: motivation to deployment.","organization":"Northwind Retail","codegen":{"package":"com.northwind.orders","namespace":"orders"}},"elements":[{"id":"cfo","kind":"stakeholder","label":"CFO"},{"id":"drv_cash","kind":"driver","label":"Slow cash collection"},{"id":"goal_dso","kind":"goal","label":"Cut days sales outstanding by 30%"},{"id":"out_auto","kind":"outcome","label":"90% of orders invoiced automatically"},{"id":"prin_api","kind":"principle","label":"API-first integration"},{"id":"req_pay","kind":"requirement","label":"Capture payment at checkout","doc":"Card and wallet payments are authorised before an order is confirmed."},{"id":"req_audit","kind":"requirement","label":"Auditable order history","doc":"Every order state change is recorded with actor and time."},{"id":"cap_fulfil","kind":"capability","label":"Order fulfilment"},{"id":"customer","kind":"business-actor","label":"Customer"},{"id":"sales_clerk","kind":"business-role","label":"Sales clerk"},{"id":"bs_ordering","kind":"business-service","label":"Ordering service"},{"id":"bp_o2c","kind":"business-process","label":"Order-to-cash"},{"id":"bp_take","kind":"business-process","label":"Take order"},{"id":"bp_bill","kind":"business-process","label":"Bill customer"},{"id":"bo_order","kind":"business-object","label":"Sales order"},{"id":"bo_invoice","kind":"contract","label":"Invoice"},{"id":"web_shop","kind":"application-component","label":"Web Shop","tech":"React + Next.js"},{"id":"order_svc","kind":"application-component","label":"Order Service","tech":"Node.js"},{"id":"payment_svc","kind":"application-component","label":"Payment Service","tech":"Kotlin"},{"id":"billing_svc","kind":"application-component","label":"Billing Service","tech":"Python"},{"id":"crm","kind":"application-component","label":"CRM","tech":"SaaS"},{"id":"as_order","kind":"application-service","label":"Order management"},{"id":"as_payment","kind":"application-service","label":"Payment processing"},{"id":"as_invoice","kind":"application-service","label":"Invoicing"},{"id":"ai_order_api","kind":"application-interface","label":"Order API","tech":"REST / JSON","operations":[{"method":"post","path":"/orders","summary":"Create an order","request":"Order","response":"Order"},{"method":"get","path":"/orders/{orderId}","summary":"Fetch an order","response":"Order"},{"method":"post","path":"/orders/{orderId}/payments","summary":"Pay for an order","request":"Payment","response":"Payment"}]},{"id":"ai_pay_api","kind":"application-interface","label":"Payment API","tech":"gRPC"},{"id":"do_order","kind":"data-object","label":"Order record"},{"id":"do_invoice","kind":"data-object","label":"Invoice record"},{"id":"ev_order_placed","kind":"application-event","label":"Order placed"},{"id":"k8s","kind":"node","label":"Kubernetes cluster","tech":"3 zones"},{"id":"pg","kind":"system-software","label":"PostgreSQL 16"},{"id":"kafka","kind":"system-software","label":"Kafka"},{"id":"ts_db","kind":"technology-service","label":"Managed SQL"},{"id":"ts_stream","kind":"technology-service","label":"Event streaming"},{"id":"art_order","kind":"artifact","label":"order-service.jar"},{"id":"art_pay","kind":"artifact","label":"payment-service.jar"},{"id":"edge","kind":"device","label":"Edge gateway","tech":"TLS termination"},{"id":"plat_base","kind":"plateau","label":"Baseline: manual invoicing"},{"id":"plat_target","kind":"plateau","label":"Target: automated O2C"},{"id":"gap_billing","kind":"gap","label":"No billing integration"},{"id":"wp_payments","kind":"work-package","label":"Launch payment service"},{"id":"wp_billing","kind":"work-package","label":"Automate invoicing"},{"id":"del_api","kind":"deliverable","label":"Payment API v1"},{"id":"Order","kind":"entity","label":"Order","attributes":[{"name":"id","type":"uuid","pk":true},{"name":"customerId","type":"uuid"},{"name":"status","type":"OrderStatus"},{"name":"total","type":"decimal"},{"name":"placedAt","type":"datetime"}],"methods":[{"name":"addLine","parameters":"sku: string, quantity: int","returns":"OrderLine"},{"name":"markPaid","parameters":"payment: Payment","returns":"void"}]},{"id":"OrderLine","kind":"entity","label":"OrderLine","attributes":[{"name":"id","type":"uuid","pk":true},{"name":"sku","type":"string"},{"name":"quantity","type":"int"},{"name":"unitPrice","type":"decimal"}]},{"id":"Payment","kind":"entity","label":"Payment","attributes":[{"name":"id","type":"uuid","pk":true},{"name":"amount","type":"decimal"},{"name":"method","type":"PaymentMethod"},{"name":"authorisedAt","type":"datetime","nullable":true}]},{"id":"OrderStatus","kind":"enum","label":"OrderStatus","attributes":[{"name":"DRAFT"},{"name":"PLACED"},{"name":"PAID"},{"name":"SHIPPED"},{"name":"CANCELLED"}]},{"id":"PaymentMethod","kind":"enum","label":"PaymentMethod","attributes":[{"name":"CARD"},{"name":"WALLET"}]},{"id":"PaymentGateway","kind":"interface","label":"PaymentGateway","methods":[{"name":"authorise","parameters":"payment: Payment","returns":"boolean","abstract":true}]},{"id":"CardGateway","kind":"class","label":"CardGateway","attributes":[{"name":"merchantId","type":"string","visibility":"private"}],"methods":[{"name":"authorise","parameters":"payment: Payment","returns":"boolean"}]},{"id":"WalletGateway","kind":"class","label":"WalletGateway","methods":[{"name":"authorise","parameters":"payment: Payment","returns":"boolean"}]},{"id":"OrderService","kind":"class","label":"OrderService","attributes":[{"name":"gateway","type":"PaymentGateway","visibility":"private"}],"methods":[{"name":"placeOrder","parameters":"order: Order","returns":"Order"},{"name":"pay","parameters":"orderId: uuid, payment: Payment","returns":"Payment"}]},{"id":"uc_actor_customer","kind":"actor","label":"Customer"},{"id":"uc_actor_clerk","kind":"actor","label":"Sales clerk"},{"id":"uc_actor_psp","kind":"actor","label":"Payment provider"},{"id":"uc_place","kind":"usecase","label":"Place order"},{"id":"uc_pay","kind":"usecase","label":"Pay for order"},{"id":"uc_track","kind":"usecase","label":"Track order"},{"id":"uc_refund","kind":"usecase","label":"Refund payment"},{"id":"uc_cancel","kind":"usecase","label":"Cancel order"},{"id":"s_init","kind":"initial","label":"Start"},{"id":"s_draft","kind":"state","label":"Draft"},{"id":"s_placed","kind":"state","label":"Placed"},{"id":"s_paid","kind":"state","label":"Paid"},{"id":"s_shipped","kind":"state","label":"Shipped"},{"id":"s_cancelled","kind":"state","label":"Cancelled"},{"id":"s_final","kind":"final","label":"End"},{"id":"a_init","kind":"initial","label":"Start"},{"id":"a_validate","kind":"action","label":"Validate payment request"},{"id":"a_risk","kind":"decision","label":"Risk check"},{"id":"a_3ds","kind":"action","label":"Run 3-D Secure challenge"},{"id":"a_merge","kind":"merge","label":""},{"id":"a_fork","kind":"fork","label":"Fork"},{"id":"a_capture","kind":"action","label":"Capture funds"},{"id":"a_receipt","kind":"action","label":"Send receipt"},{"id":"a_join","kind":"join","label":"Join"},{"id":"a_final","kind":"final","label":"End"},{"id":"p_start","kind":"start-event","label":"Order received","trigger":"message"},{"id":"p_check","kind":"task","label":"Check stock","taskType":"service"},{"id":"p_gw_stock","kind":"exclusive-gateway","label":"In stock?"},{"id":"p_pay","kind":"task","label":"Collect payment","taskType":"service"},{"id":"p_backorder","kind":"task","label":"Offer back-order","taskType":"user"},{"id":"p_split","kind":"parallel-gateway","label":""},{"id":"p_pick","kind":"task","label":"Pick and pack","taskType":"manual"},{"id":"p_invoice","kind":"task","label":"Issue invoice","taskType":"send"},{"id":"p_sync","kind":"parallel-gateway","label":""},{"id":"p_ship","kind":"task","label":"Ship order","taskType":"user"},{"id":"p_end","kind":"end-event","label":"Order fulfilled"},{"id":"p_end_cancel","kind":"end-event","label":"Order cancelled","trigger":"error"},{"id":"c_gateway","kind":"component","label":"API Gateway"},{"id":"c_orders","kind":"component","label":"orders-api"},{"id":"c_payments","kind":"component","label":"payments-core"},{"id":"c_ledger","kind":"component","label":"ledger"},{"id":"c_notify","kind":"component","label":"notifier"},{"id":"d_browser","kind":"device","label":"Customer browser"},{"id":"d_cluster","kind":"execution-node","label":"k8s: prod-eu","tech":"«executionEnvironment»"},{"id":"d_db","kind":"execution-node","label":"RDS PostgreSQL","tech":"Multi-AZ"},{"id":"d_art_web","kind":"artifact","label":"web-shop:1.4"},{"id":"d_art_orders","kind":"artifact","label":"orders-api:2.1"},{"id":"d_art_pay","kind":"artifact","label":"payments-core:0.9"}],"relationships":[{"id":"r_cfo_drv","from":"cfo","to":"drv_cash","kind":"association"},{"id":"r_drv_goal","from":"drv_cash","to":"goal_dso","kind":"influence","label":"+"},{"id":"r_out_goal","from":"out_auto","to":"goal_dso","kind":"realization"},{"id":"r_req_pay_out","from":"req_pay","to":"out_auto","kind":"realization"},{"id":"r_req_audit_out","from":"req_audit","to":"out_auto","kind":"realization"},{"id":"r_prin_req","from":"prin_api","to":"req_pay","kind":"influence"},{"id":"r_cap_out","from":"cap_fulfil","to":"out_auto","kind":"realization"},{"id":"r_pay_svc_req","from":"payment_svc","to":"req_pay","kind":"realization"},{"id":"r_order_svc_req","from":"order_svc","to":"req_audit","kind":"realization"},{"id":"r_bs_customer","from":"bs_ordering","to":"customer","kind":"serving"},{"id":"r_o2c_bs","from":"bp_o2c","to":"bs_ordering","kind":"realization"},{"id":"r_clerk_o2c","from":"sales_clerk","to":"bp_o2c","kind":"assignment"},{"id":"r_o2c_take","from":"bp_o2c","to":"bp_take","kind":"composition"},{"id":"r_o2c_bill","from":"bp_o2c","to":"bp_bill","kind":"composition"},{"id":"r_take_bill","from":"bp_take","to":"bp_bill","kind":"triggering"},{"id":"r_take_order","from":"bp_take","to":"bo_order","kind":"access","label":"creates"},{"id":"r_bill_invoice","from":"bp_bill","to":"bo_invoice","kind":"access","label":"creates"},{"id":"r_as_order_o2c","from":"as_order","to":"bp_o2c","kind":"serving"},{"id":"r_as_order_take","from":"as_order","to":"bp_take","kind":"serving"},{"id":"r_as_invoice_bill","from":"as_invoice","to":"bp_bill","kind":"serving"},{"id":"r_order_svc_as","from":"order_svc","to":"as_order","kind":"realization"},{"id":"r_pay_svc_as","from":"payment_svc","to":"as_payment","kind":"realization"},{"id":"r_billing_as","from":"billing_svc","to":"as_invoice","kind":"realization"},{"id":"r_as_pay_order","from":"as_payment","to":"order_svc","kind":"serving"},{"id":"r_order_api","from":"order_svc","to":"ai_order_api","kind":"composition"},{"id":"r_pay_api","from":"payment_svc","to":"ai_pay_api","kind":"composition"},{"id":"r_api_shop","from":"ai_order_api","to":"web_shop","kind":"serving"},{"id":"r_payapi_order","from":"ai_pay_api","to":"order_svc","kind":"serving"},{"id":"r_order_do","from":"order_svc","to":"do_order","kind":"access","label":"read/write"},{"id":"r_billing_do","from":"billing_svc","to":"do_invoice","kind":"access","label":"write"},{"id":"r_order_event","from":"order_svc","to":"ev_order_placed","kind":"triggering"},{"id":"r_event_billing","from":"ev_order_placed","to":"billing_svc","kind":"triggering"},{"id":"r_order_crm","from":"order_svc","to":"crm","kind":"flow","label":"customer updates"},{"id":"r_do_bo","from":"do_order","to":"bo_order","kind":"realization"},{"id":"r_ts_db_order","from":"ts_db","to":"order_svc","kind":"serving"},{"id":"r_ts_stream_billing","from":"ts_stream","to":"billing_svc","kind":"serving"},{"id":"r_pg_ts","from":"pg","to":"ts_db","kind":"realization"},{"id":"r_kafka_ts","from":"kafka","to":"ts_stream","kind":"realization"},{"id":"r_k8s_pg","from":"k8s","to":"pg","kind":"composition"},{"id":"r_k8s_kafka","from":"k8s","to":"kafka","kind":"composition"},{"id":"r_art_order","from":"art_order","to":"order_svc","kind":"realization"},{"id":"r_art_pay","from":"art_pay","to":"payment_svc","kind":"realization"},{"id":"r_k8s_art_order","from":"k8s","to":"art_order","kind":"assignment"},{"id":"r_k8s_art_pay","from":"k8s","to":"art_pay","kind":"assignment"},{"id":"r_edge_k8s","from":"edge","to":"k8s","kind":"flow","label":"HTTPS"},{"id":"r_base_target","from":"plat_base","to":"plat_target","kind":"triggering"},{"id":"r_gap_base","from":"gap_billing","to":"plat_base","kind":"association"},{"id":"r_wp_pay_del","from":"wp_payments","to":"del_api","kind":"realization"},{"id":"r_wp_pay_billing","from":"wp_payments","to":"wp_billing","kind":"triggering"},{"id":"r_del_target","from":"del_api","to":"plat_target","kind":"realization"},{"id":"r_wp_billing_gap","from":"wp_billing","to":"gap_billing","kind":"association","label":"closes"},{"id":"r_wp_billing_target","from":"wp_billing","to":"plat_target","kind":"realization"},{"id":"r_del_paysvc","from":"del_api","to":"payment_svc","kind":"realization"},{"id":"r_order_lines","from":"Order","to":"OrderLine","kind":"composition","fromMult":"1","toMult":"1..*","role":"lines"},{"id":"r_order_payments","from":"Order","to":"Payment","kind":"aggregation","fromMult":"1","toMult":"0..*","role":"payments"},{"id":"r_order_status","from":"Order","to":"OrderStatus","kind":"dependency"},{"id":"r_payment_method","from":"Payment","to":"PaymentMethod","kind":"dependency"},{"id":"r_card_gateway","from":"CardGateway","to":"PaymentGateway","kind":"realization"},{"id":"r_wallet_gateway","from":"WalletGateway","to":"PaymentGateway","kind":"realization"},{"id":"r_service_gateway","from":"OrderService","to":"PaymentGateway","kind":"dependency","label":"pays through"},{"id":"r_service_order","from":"OrderService","to":"Order","kind":"association","label":"manages"},{"id":"r_uc_c_place","from":"uc_actor_customer","to":"uc_place","kind":"association"},{"id":"r_uc_c_track","from":"uc_actor_customer","to":"uc_track","kind":"association"},{"id":"r_uc_c_cancel","from":"uc_actor_customer","to":"uc_cancel","kind":"association"},{"id":"r_uc_place_pay","from":"uc_place","to":"uc_pay","kind":"include"},{"id":"r_uc_refund_cancel","from":"uc_refund","to":"uc_cancel","kind":"extend"},{"id":"r_uc_psp_pay","from":"uc_actor_psp","to":"uc_pay","kind":"association"},{"id":"r_uc_psp_refund","from":"uc_actor_psp","to":"uc_refund","kind":"association"},{"id":"r_uc_clerk_cancel","from":"uc_actor_clerk","to":"uc_cancel","kind":"association"},{"id":"t_init","from":"s_init","to":"s_draft","kind":"transition"},{"id":"t_place","from":"s_draft","to":"s_placed","kind":"transition","label":"place"},{"id":"t_pay","from":"s_placed","to":"s_paid","kind":"transition","label":"pay"},{"id":"t_ship","from":"s_paid","to":"s_shipped","kind":"transition","label":"ship"},{"id":"t_done","from":"s_shipped","to":"s_final","kind":"transition"},{"id":"t_cancel_placed","from":"s_placed","to":"s_cancelled","kind":"transition","label":"cancel"},{"id":"t_cancel_paid","from":"s_paid","to":"s_cancelled","kind":"transition","label":"refund"},{"id":"t_cancel_done","from":"s_cancelled","to":"s_final","kind":"transition"},{"id":"f_a1","from":"a_init","to":"a_validate","kind":"control-flow"},{"id":"f_a2","from":"a_validate","to":"a_risk","kind":"control-flow"},{"id":"f_a3","from":"a_risk","to":"a_3ds","kind":"control-flow","guard":"amount > 250"},{"id":"f_a4","from":"a_risk","to":"a_merge","kind":"control-flow","guard":"else"},{"id":"f_a5","from":"a_3ds","to":"a_merge","kind":"control-flow"},{"id":"f_a6","from":"a_merge","to":"a_fork","kind":"control-flow"},{"id":"f_a7","from":"a_fork","to":"a_capture","kind":"control-flow"},{"id":"f_a8","from":"a_fork","to":"a_receipt","kind":"control-flow"},{"id":"f_a9","from":"a_capture","to":"a_join","kind":"control-flow"},{"id":"f_a10","from":"a_receipt","to":"a_join","kind":"control-flow"},{"id":"f_a11","from":"a_join","to":"a_final","kind":"control-flow"},{"id":"f_p1","from":"p_start","to":"p_check","kind":"sequence-flow"},{"id":"f_p2","from":"p_check","to":"p_gw_stock","kind":"sequence-flow"},{"id":"f_p3","from":"p_gw_stock","to":"p_pay","kind":"sequence-flow","label":"yes","guard":"inStock"},{"id":"f_p4","from":"p_gw_stock","to":"p_backorder","kind":"sequence-flow","label":"no","guard":"else"},{"id":"f_p5","from":"p_backorder","to":"p_end_cancel","kind":"sequence-flow"},{"id":"f_p6","from":"p_pay","to":"p_split","kind":"sequence-flow"},{"id":"f_p7","from":"p_split","to":"p_pick","kind":"sequence-flow"},{"id":"f_p8","from":"p_split","to":"p_invoice","kind":"sequence-flow"},{"id":"f_p9","from":"p_pick","to":"p_sync","kind":"sequence-flow"},{"id":"f_p10","from":"p_invoice","to":"p_sync","kind":"sequence-flow"},{"id":"f_p11","from":"p_sync","to":"p_ship","kind":"sequence-flow"},{"id":"f_p12","from":"p_ship","to":"p_end","kind":"sequence-flow"},{"id":"r_c_gw_orders","from":"c_gateway","to":"c_orders","kind":"dependency","label":"REST"},{"id":"r_c_orders_pay","from":"c_orders","to":"c_payments","kind":"dependency","label":"gRPC"},{"id":"r_c_pay_ledger","from":"c_payments","to":"c_ledger","kind":"dependency"},{"id":"r_c_orders_notify","from":"c_orders","to":"c_notify","kind":"flow","label":"order.placed"},{"id":"r_c_pay_notify","from":"c_payments","to":"c_notify","kind":"flow","label":"payment.captured"},{"id":"r_d_browser_cluster","from":"d_browser","to":"d_cluster","kind":"association","label":"HTTPS"},{"id":"r_d_web","from":"d_art_web","to":"d_cluster","kind":"deployment"},{"id":"r_d_orders","from":"d_art_orders","to":"d_cluster","kind":"deployment"},{"id":"r_d_pay","from":"d_art_pay","to":"d_cluster","kind":"deployment"},{"id":"r_d_cluster_db","from":"d_cluster","to":"d_db","kind":"association","label":"TLS 5432"}],"views":[{"id":"cross_layer","type":"archimate","title":"Cross-layer relationships","viewpoint":"Layered viewpoint","nodes":[{"ref":"customer","row":0,"col":0},{"ref":"bs_ordering","row":0,"col":1},{"ref":"bp_o2c","row":0,"col":2},{"ref":"sales_clerk","row":0,"col":3},{"ref":"as_order","row":1,"col":2},{"ref":"as_payment","row":1,"col":3},{"ref":"web_shop","row":2,"col":0},{"ref":"ai_order_api","row":2,"col":1},{"ref":"order_svc","row":2,"col":2},{"ref":"payment_svc","row":2,"col":3},{"ref":"ts_db","row":3,"col":2},{"ref":"art_pay","row":3,"col":3},{"ref":"pg","row":4,"col":2},{"ref":"k8s","row":4,"col":3}],"groups":[{"kind":"lane","label":"Business","tone":"cloud","wraps":["customer","bs_ordering","bp_o2c","sales_clerk"]},{"kind":"lane","label":"Application","tone":"frontend","wraps":["as_order","as_payment","web_shop","ai_order_api","order_svc","payment_svc"]},{"kind":"lane","label":"Technology","tone":"backend","wraps":["ts_db","art_pay","pg","k8s"]}],"exclude":["r_payapi_order","r_k8s_art_order"]},{"id":"app_cooperation","type":"archimate","title":"Application cooperation","viewpoint":"Application cooperation viewpoint","nodes":[{"ref":"web_shop","row":1,"col":0},{"ref":"ai_order_api","row":1,"col":1},{"ref":"order_svc","row":1,"col":2},{"ref":"ai_pay_api","row":0,"col":2},{"ref":"payment_svc","row":0,"col":3},{"ref":"ev_order_placed","row":1,"col":3},{"ref":"billing_svc","row":1,"col":4},{"ref":"do_order","row":2,"col":2},{"ref":"crm","row":2,"col":3},{"ref":"do_invoice","row":2,"col":4}],"groups":[{"kind":"boundary","label":"Order-to-cash domain","tone":"frontend","wraps":["ai_order_api","order_svc","ai_pay_api","payment_svc","ev_order_placed","billing_svc","do_order","do_invoice"]}],"exclude":["r_as_pay_order"]},{"id":"motivation","type":"archimate","title":"Why we are doing this","viewpoint":"Motivation viewpoint","nodes":[{"ref":"cfo","row":0,"col":0},{"ref":"drv_cash","row":0,"col":1},{"ref":"goal_dso","row":0,"col":2},{"ref":"out_auto","row":1,"col":2},{"ref":"cap_fulfil","row":1,"col":3},{"ref":"prin_api","row":2,"col":0},{"ref":"req_pay","row":2,"col":1},{"ref":"req_audit","row":2,"col":2},{"ref":"payment_svc","row":3,"col":1},{"ref":"order_svc","row":3,"col":2}]},{"id":"business_process","type":"archimate","title":"Business process cooperation","viewpoint":"Business process cooperation viewpoint","nodes":[{"ref":"sales_clerk","row":0,"col":0},{"ref":"bp_o2c","row":0,"col":1.5},{"ref":"bp_take","row":1,"col":1},{"ref":"bp_bill","row":1,"col":2},{"ref":"bo_order","row":2,"col":1},{"ref":"bo_invoice","row":2,"col":2},{"ref":"as_order","row":1,"col":0},{"ref":"as_invoice","row":1,"col":3}],"exclude":["r_as_order_o2c"]},{"id":"fulfilment_bpmn","type":"bpmn","title":"Order fulfilment process","vars":{"inStock":true},"nodes":[{"ref":"p_start","row":0,"col":0},{"ref":"p_check","row":0,"col":1},{"ref":"p_gw_stock","row":0,"col":2},{"ref":"p_pay","row":0,"col":3},{"ref":"p_split","row":0,"col":4},{"ref":"p_invoice","row":0,"col":5},{"ref":"p_backorder","row":1,"col":2},{"ref":"p_end_cancel","row":1,"col":3},{"ref":"p_pick","row":2,"col":5},{"ref":"p_sync","row":2,"col":6},{"ref":"p_ship","row":2,"col":7},{"ref":"p_end","row":2,"col":8}],"groups":[{"kind":"lane","label":"Sales","tone":"cloud","wraps":["p_start","p_check","p_gw_stock","p_pay","p_split","p_invoice","p_backorder","p_end_cancel"]},{"kind":"lane","label":"Warehouse","tone":"backend","wraps":["p_pick","p_sync","p_ship","p_end"]}]},{"id":"payment_activity","type":"activity","title":"Authorise and capture payment","vars":{"amount":320},"nodes":[{"ref":"a_init","row":0,"col":0},{"ref":"a_validate","row":0,"col":1},{"ref":"a_risk","row":0,"col":2},{"ref":"a_3ds","row":1,"col":3},{"ref":"a_merge","row":0,"col":4},{"ref":"a_fork","row":0,"col":5},{"ref":"a_capture","row":0,"col":6},{"ref":"a_receipt","row":1,"col":6},{"ref":"a_join","row":0,"col":7},{"ref":"a_final","row":0,"col":8}]},{"id":"order_states","type":"state","title":"Order lifecycle","nodes":[{"ref":"s_init","row":0,"col":0},{"ref":"s_draft","row":0,"col":1},{"ref":"s_placed","row":0,"col":2},{"ref":"s_paid","row":0,"col":3},{"ref":"s_shipped","row":0,"col":4},{"ref":"s_final","row":0,"col":5},{"ref":"s_cancelled","row":1,"col":3}]},{"id":"checkout_sequence","type":"sequence","title":"Checkout and payment","participants":["customer","web_shop","order_svc","payment_svc","billing_svc"],"messages":[{"from":"customer","to":"web_shop","label":"submit cart"},{"from":"web_shop","to":"order_svc","label":"POST /orders"},{"from":"order_svc","to":"order_svc","label":"validate lines","kind":"self"},{"from":"order_svc","to":"payment_svc","label":"authorise(payment)"},{"from":"payment_svc","to":"order_svc","label":"authorised","kind":"reply"},{"from":"order_svc","to":"billing_svc","label":"order.placed","kind":"async"},{"from":"order_svc","to":"web_shop","label":"201 Created","kind":"reply"},{"from":"web_shop","to":"customer","label":"confirmation","kind":"reply"}],"fragments":[{"kind":"alt","label":"payment authorised","from":3,"to":5}]},{"id":"use_cases","type":"usecase","title":"Ordering use cases","nodes":[{"ref":"uc_actor_customer","row":1,"col":0},{"ref":"uc_actor_clerk","row":2,"col":0},{"ref":"uc_place","row":0,"col":1},{"ref":"uc_track","row":1,"col":1},{"ref":"uc_cancel","row":2,"col":1},{"ref":"uc_pay","row":0,"col":2},{"ref":"uc_refund","row":2,"col":2},{"ref":"uc_actor_psp","row":1,"col":3}],"groups":[{"kind":"system","label":"Web Shop","wraps":["uc_place","uc_track","uc_cancel","uc_pay","uc_refund"]}]},{"id":"domain_classes","type":"class","title":"Order domain model","nodes":[{"ref":"OrderService","row":0,"col":0},{"ref":"PaymentGateway","row":0,"col":1.5},{"ref":"Order","row":1,"col":0},{"ref":"CardGateway","row":1,"col":1},{"ref":"WalletGateway","row":1,"col":2},{"ref":"OrderLine","row":2,"col":0},{"ref":"Payment","row":2,"col":1},{"ref":"PaymentMethod","row":2,"col":2},{"ref":"OrderStatus","row":1,"col":3}]},{"id":"components","type":"component","title":"Runtime components","nodes":[{"ref":"c_gateway","row":0,"col":0},{"ref":"c_orders","row":0,"col":1},{"ref":"c_payments","row":0,"col":2},{"ref":"c_notify","row":1,"col":1},{"ref":"c_ledger","row":1,"col":2}],"groups":[{"kind":"package","label":"order-to-cash","wraps":["c_orders","c_payments","c_notify","c_ledger"]}]},{"id":"deployment","type":"deployment","title":"Production deployment","nodes":[{"ref":"d_browser","row":1,"col":0},{"ref":"d_cluster","row":1,"col":1},{"ref":"d_db","row":1,"col":2},{"ref":"d_art_web","row":0,"col":0},{"ref":"d_art_orders","row":0,"col":1},{"ref":"d_art_pay","row":0,"col":2}]},{"id":"technology","type":"archimate","title":"Technology usage","viewpoint":"Technology usage viewpoint","nodes":[{"ref":"order_svc","row":0,"col":1},{"ref":"billing_svc","row":0,"col":2},{"ref":"art_order","row":1,"col":0},{"ref":"ts_db","row":1,"col":1},{"ref":"ts_stream","row":1,"col":2},{"ref":"pg","row":2,"col":1},{"ref":"kafka","row":2,"col":2},{"ref":"edge","row":3,"col":0},{"ref":"k8s","row":3,"col":1.5}],"groups":[{"kind":"boundary","label":"Platform","tone":"backend","wraps":["ts_db","ts_stream","pg","kafka","k8s"]}]},{"id":"migration","type":"archimate","title":"Migration roadmap","viewpoint":"Implementation and migration viewpoint","nodes":[{"ref":"plat_base","row":0,"col":0},{"ref":"plat_target","row":0,"col":2},{"ref":"gap_billing","row":1,"col":0},{"ref":"wp_billing","row":1,"col":1},{"ref":"wp_payments","row":2,"col":0},{"ref":"del_api","row":2,"col":1},{"ref":"payment_svc","row":2,"col":2}]}]};
+const EXAMPLE = {"schema_version":1,"model_type":"enterprise","meta":{"title":"Order-to-Cash Platform","subtitle":"One repository, twelve consistent views: motivation to deployment.","organization":"Northwind Retail","codegen":{"package":"com.northwind.orders","namespace":"orders"}},"elements":[{"id":"cfo","kind":"stakeholder","label":"CFO"},{"id":"drv_cash","kind":"driver","label":"Slow cash collection"},{"id":"goal_dso","kind":"goal","label":"Cut days sales outstanding by 30%"},{"id":"out_auto","kind":"outcome","label":"90% of orders invoiced automatically"},{"id":"prin_api","kind":"principle","label":"API-first integration"},{"id":"req_pay","kind":"requirement","label":"Capture payment at checkout","doc":"Card and wallet payments are authorised before an order is confirmed."},{"id":"req_audit","kind":"requirement","label":"Auditable order history","doc":"Every order state change is recorded with actor and time."},{"id":"cap_fulfil","kind":"capability","label":"Order fulfilment"},{"id":"customer","kind":"business-actor","label":"Customer"},{"id":"sales_clerk","kind":"business-role","label":"Sales clerk"},{"id":"bs_ordering","kind":"business-service","label":"Ordering service"},{"id":"bp_o2c","kind":"business-process","label":"Order-to-cash","detail":"fulfilment_bpmn"},{"id":"bp_take","kind":"business-process","label":"Take order"},{"id":"bp_bill","kind":"business-process","label":"Bill customer"},{"id":"bo_order","kind":"business-object","label":"Sales order"},{"id":"bo_invoice","kind":"contract","label":"Invoice"},{"id":"web_shop","kind":"application-component","label":"Web Shop","tech":"React + Next.js"},{"id":"order_svc","kind":"application-component","label":"Order Service","tech":"Node.js"},{"id":"payment_svc","kind":"application-component","label":"Payment Service","tech":"Kotlin"},{"id":"billing_svc","kind":"application-component","label":"Billing Service","tech":"Python"},{"id":"crm","kind":"application-component","label":"CRM","tech":"SaaS"},{"id":"as_order","kind":"application-service","label":"Order management"},{"id":"as_payment","kind":"application-service","label":"Payment processing","detail":"payment_activity"},{"id":"as_invoice","kind":"application-service","label":"Invoicing"},{"id":"ai_order_api","kind":"application-interface","label":"Order API","tech":"REST / JSON","operations":[{"method":"post","path":"/orders","summary":"Create an order","request":"Order","response":"Order"},{"method":"get","path":"/orders/{orderId}","summary":"Fetch an order","response":"Order"},{"method":"post","path":"/orders/{orderId}/payments","summary":"Pay for an order","request":"Payment","response":"Payment"}]},{"id":"ai_pay_api","kind":"application-interface","label":"Payment API","tech":"gRPC"},{"id":"do_order","kind":"data-object","label":"Order record"},{"id":"do_invoice","kind":"data-object","label":"Invoice record"},{"id":"ev_order_placed","kind":"application-event","label":"Order placed"},{"id":"k8s","kind":"node","label":"Kubernetes cluster","tech":"3 zones"},{"id":"pg","kind":"system-software","label":"PostgreSQL 16"},{"id":"kafka","kind":"system-software","label":"Kafka"},{"id":"ts_db","kind":"technology-service","label":"Managed SQL"},{"id":"ts_stream","kind":"technology-service","label":"Event streaming"},{"id":"art_order","kind":"artifact","label":"order-service.jar"},{"id":"art_pay","kind":"artifact","label":"payment-service.jar"},{"id":"edge","kind":"device","label":"Edge gateway","tech":"TLS termination"},{"id":"plat_base","kind":"plateau","label":"Baseline: manual invoicing"},{"id":"plat_target","kind":"plateau","label":"Target: automated O2C"},{"id":"gap_billing","kind":"gap","label":"No billing integration"},{"id":"wp_payments","kind":"work-package","label":"Launch payment service"},{"id":"wp_billing","kind":"work-package","label":"Automate invoicing"},{"id":"del_api","kind":"deliverable","label":"Payment API v1"},{"id":"Order","kind":"entity","label":"Order","attributes":[{"name":"id","type":"uuid","pk":true},{"name":"customerId","type":"uuid"},{"name":"status","type":"OrderStatus"},{"name":"total","type":"decimal"},{"name":"placedAt","type":"datetime"}],"methods":[{"name":"addLine","parameters":"sku: string, quantity: int","returns":"OrderLine"},{"name":"markPaid","parameters":"payment: Payment","returns":"void"}]},{"id":"OrderLine","kind":"entity","label":"OrderLine","attributes":[{"name":"id","type":"uuid","pk":true},{"name":"sku","type":"string"},{"name":"quantity","type":"int"},{"name":"unitPrice","type":"decimal"}]},{"id":"Payment","kind":"entity","label":"Payment","attributes":[{"name":"id","type":"uuid","pk":true},{"name":"amount","type":"decimal"},{"name":"method","type":"PaymentMethod"},{"name":"authorisedAt","type":"datetime","nullable":true}]},{"id":"OrderStatus","kind":"enum","label":"OrderStatus","attributes":[{"name":"DRAFT"},{"name":"PLACED"},{"name":"PAID"},{"name":"SHIPPED"},{"name":"CANCELLED"}]},{"id":"PaymentMethod","kind":"enum","label":"PaymentMethod","attributes":[{"name":"CARD"},{"name":"WALLET"}]},{"id":"PaymentGateway","kind":"interface","label":"PaymentGateway","methods":[{"name":"authorise","parameters":"payment: Payment","returns":"boolean","abstract":true}]},{"id":"CardGateway","kind":"class","label":"CardGateway","attributes":[{"name":"merchantId","type":"string","visibility":"private"}],"methods":[{"name":"authorise","parameters":"payment: Payment","returns":"boolean"}]},{"id":"WalletGateway","kind":"class","label":"WalletGateway","methods":[{"name":"authorise","parameters":"payment: Payment","returns":"boolean"}]},{"id":"OrderService","kind":"class","label":"OrderService","attributes":[{"name":"gateway","type":"PaymentGateway","visibility":"private"}],"methods":[{"name":"placeOrder","parameters":"order: Order","returns":"Order"},{"name":"pay","parameters":"orderId: uuid, payment: Payment","returns":"Payment"}]},{"id":"uc_actor_customer","kind":"actor","label":"Customer"},{"id":"uc_actor_clerk","kind":"actor","label":"Sales clerk"},{"id":"uc_actor_psp","kind":"actor","label":"Payment provider"},{"id":"uc_place","kind":"usecase","label":"Place order"},{"id":"uc_pay","kind":"usecase","label":"Pay for order"},{"id":"uc_track","kind":"usecase","label":"Track order"},{"id":"uc_refund","kind":"usecase","label":"Refund payment"},{"id":"uc_cancel","kind":"usecase","label":"Cancel order"},{"id":"s_init","kind":"initial","label":"Start"},{"id":"s_draft","kind":"state","label":"Draft"},{"id":"s_placed","kind":"state","label":"Placed"},{"id":"s_paid","kind":"state","label":"Paid","detail":"payment_activity"},{"id":"s_shipped","kind":"state","label":"Shipped"},{"id":"s_cancelled","kind":"state","label":"Cancelled"},{"id":"s_final","kind":"final","label":"End"},{"id":"a_init","kind":"initial","label":"Start"},{"id":"a_validate","kind":"action","label":"Validate payment request"},{"id":"a_risk","kind":"decision","label":"Risk check"},{"id":"a_3ds","kind":"action","label":"Run 3-D Secure challenge"},{"id":"a_merge","kind":"merge","label":""},{"id":"a_fork","kind":"fork","label":"Fork"},{"id":"a_capture","kind":"action","label":"Capture funds"},{"id":"a_receipt","kind":"action","label":"Send receipt"},{"id":"a_join","kind":"join","label":"Join"},{"id":"a_final","kind":"final","label":"End"},{"id":"p_start","kind":"start-event","label":"Order received","trigger":"message"},{"id":"p_check","kind":"task","label":"Check stock","taskType":"service"},{"id":"p_gw_stock","kind":"exclusive-gateway","label":"In stock?"},{"id":"p_pay","kind":"task","label":"Collect payment","taskType":"service","detail":"payment_activity"},{"id":"p_backorder","kind":"task","label":"Offer back-order","taskType":"user"},{"id":"p_split","kind":"parallel-gateway","label":""},{"id":"p_pick","kind":"task","label":"Pick and pack","taskType":"manual"},{"id":"p_invoice","kind":"task","label":"Issue invoice","taskType":"send"},{"id":"p_sync","kind":"parallel-gateway","label":""},{"id":"p_ship","kind":"task","label":"Ship order","taskType":"user"},{"id":"p_end","kind":"end-event","label":"Order fulfilled"},{"id":"p_end_cancel","kind":"end-event","label":"Order cancelled","trigger":"error"},{"id":"c_gateway","kind":"component","label":"API Gateway"},{"id":"c_orders","kind":"component","label":"orders-api"},{"id":"c_payments","kind":"component","label":"payments-core"},{"id":"c_ledger","kind":"component","label":"ledger"},{"id":"c_notify","kind":"component","label":"notifier"},{"id":"d_browser","kind":"device","label":"Customer browser"},{"id":"d_cluster","kind":"execution-node","label":"k8s: prod-eu","tech":"«executionEnvironment»"},{"id":"d_db","kind":"execution-node","label":"RDS PostgreSQL","tech":"Multi-AZ"},{"id":"d_art_web","kind":"artifact","label":"web-shop:1.4"},{"id":"d_art_orders","kind":"artifact","label":"orders-api:2.1"},{"id":"d_art_pay","kind":"artifact","label":"payments-core:0.9"}],"relationships":[{"id":"r_cfo_drv","from":"cfo","to":"drv_cash","kind":"association"},{"id":"r_drv_goal","from":"drv_cash","to":"goal_dso","kind":"influence","label":"+"},{"id":"r_out_goal","from":"out_auto","to":"goal_dso","kind":"realization"},{"id":"r_req_pay_out","from":"req_pay","to":"out_auto","kind":"realization"},{"id":"r_req_audit_out","from":"req_audit","to":"out_auto","kind":"realization"},{"id":"r_prin_req","from":"prin_api","to":"req_pay","kind":"influence"},{"id":"r_cap_out","from":"cap_fulfil","to":"out_auto","kind":"realization"},{"id":"r_pay_svc_req","from":"payment_svc","to":"req_pay","kind":"realization"},{"id":"r_order_svc_req","from":"order_svc","to":"req_audit","kind":"realization"},{"id":"r_bs_customer","from":"bs_ordering","to":"customer","kind":"serving"},{"id":"r_o2c_bs","from":"bp_o2c","to":"bs_ordering","kind":"realization"},{"id":"r_clerk_o2c","from":"sales_clerk","to":"bp_o2c","kind":"assignment"},{"id":"r_o2c_take","from":"bp_o2c","to":"bp_take","kind":"composition"},{"id":"r_o2c_bill","from":"bp_o2c","to":"bp_bill","kind":"composition"},{"id":"r_take_bill","from":"bp_take","to":"bp_bill","kind":"triggering"},{"id":"r_take_order","from":"bp_take","to":"bo_order","kind":"access","label":"creates"},{"id":"r_bill_invoice","from":"bp_bill","to":"bo_invoice","kind":"access","label":"creates"},{"id":"r_as_order_o2c","from":"as_order","to":"bp_o2c","kind":"serving"},{"id":"r_as_order_take","from":"as_order","to":"bp_take","kind":"serving"},{"id":"r_as_invoice_bill","from":"as_invoice","to":"bp_bill","kind":"serving"},{"id":"r_order_svc_as","from":"order_svc","to":"as_order","kind":"realization"},{"id":"r_pay_svc_as","from":"payment_svc","to":"as_payment","kind":"realization"},{"id":"r_billing_as","from":"billing_svc","to":"as_invoice","kind":"realization"},{"id":"r_as_pay_order","from":"as_payment","to":"order_svc","kind":"serving"},{"id":"r_order_api","from":"order_svc","to":"ai_order_api","kind":"composition"},{"id":"r_pay_api","from":"payment_svc","to":"ai_pay_api","kind":"composition"},{"id":"r_api_shop","from":"ai_order_api","to":"web_shop","kind":"serving"},{"id":"r_payapi_order","from":"ai_pay_api","to":"order_svc","kind":"serving"},{"id":"r_order_do","from":"order_svc","to":"do_order","kind":"access","label":"read/write"},{"id":"r_billing_do","from":"billing_svc","to":"do_invoice","kind":"access","label":"write"},{"id":"r_order_event","from":"order_svc","to":"ev_order_placed","kind":"triggering"},{"id":"r_event_billing","from":"ev_order_placed","to":"billing_svc","kind":"triggering"},{"id":"r_order_crm","from":"order_svc","to":"crm","kind":"flow","label":"customer updates"},{"id":"r_do_bo","from":"do_order","to":"bo_order","kind":"realization"},{"id":"r_ts_db_order","from":"ts_db","to":"order_svc","kind":"serving"},{"id":"r_ts_stream_billing","from":"ts_stream","to":"billing_svc","kind":"serving"},{"id":"r_pg_ts","from":"pg","to":"ts_db","kind":"realization"},{"id":"r_kafka_ts","from":"kafka","to":"ts_stream","kind":"realization"},{"id":"r_k8s_pg","from":"k8s","to":"pg","kind":"composition"},{"id":"r_k8s_kafka","from":"k8s","to":"kafka","kind":"composition"},{"id":"r_art_order","from":"art_order","to":"order_svc","kind":"realization"},{"id":"r_art_pay","from":"art_pay","to":"payment_svc","kind":"realization"},{"id":"r_k8s_art_order","from":"k8s","to":"art_order","kind":"assignment"},{"id":"r_k8s_art_pay","from":"k8s","to":"art_pay","kind":"assignment"},{"id":"r_edge_k8s","from":"edge","to":"k8s","kind":"flow","label":"HTTPS"},{"id":"r_base_target","from":"plat_base","to":"plat_target","kind":"triggering"},{"id":"r_gap_base","from":"gap_billing","to":"plat_base","kind":"association"},{"id":"r_wp_pay_del","from":"wp_payments","to":"del_api","kind":"realization"},{"id":"r_wp_pay_billing","from":"wp_payments","to":"wp_billing","kind":"triggering"},{"id":"r_del_target","from":"del_api","to":"plat_target","kind":"realization"},{"id":"r_wp_billing_gap","from":"wp_billing","to":"gap_billing","kind":"association","label":"closes"},{"id":"r_wp_billing_target","from":"wp_billing","to":"plat_target","kind":"realization"},{"id":"r_del_paysvc","from":"del_api","to":"payment_svc","kind":"realization"},{"id":"r_order_lines","from":"Order","to":"OrderLine","kind":"composition","fromMult":"1","toMult":"1..*","role":"lines"},{"id":"r_order_payments","from":"Order","to":"Payment","kind":"aggregation","fromMult":"1","toMult":"0..*","role":"payments"},{"id":"r_order_status","from":"Order","to":"OrderStatus","kind":"dependency"},{"id":"r_payment_method","from":"Payment","to":"PaymentMethod","kind":"dependency"},{"id":"r_card_gateway","from":"CardGateway","to":"PaymentGateway","kind":"realization"},{"id":"r_wallet_gateway","from":"WalletGateway","to":"PaymentGateway","kind":"realization"},{"id":"r_service_gateway","from":"OrderService","to":"PaymentGateway","kind":"dependency","label":"pays through"},{"id":"r_service_order","from":"OrderService","to":"Order","kind":"association","label":"manages"},{"id":"r_uc_c_place","from":"uc_actor_customer","to":"uc_place","kind":"association"},{"id":"r_uc_c_track","from":"uc_actor_customer","to":"uc_track","kind":"association"},{"id":"r_uc_c_cancel","from":"uc_actor_customer","to":"uc_cancel","kind":"association"},{"id":"r_uc_place_pay","from":"uc_place","to":"uc_pay","kind":"include"},{"id":"r_uc_refund_cancel","from":"uc_refund","to":"uc_cancel","kind":"extend"},{"id":"r_uc_psp_pay","from":"uc_actor_psp","to":"uc_pay","kind":"association"},{"id":"r_uc_psp_refund","from":"uc_actor_psp","to":"uc_refund","kind":"association"},{"id":"r_uc_clerk_cancel","from":"uc_actor_clerk","to":"uc_cancel","kind":"association"},{"id":"t_init","from":"s_init","to":"s_draft","kind":"transition"},{"id":"t_place","from":"s_draft","to":"s_placed","kind":"transition","label":"place"},{"id":"t_pay","from":"s_placed","to":"s_paid","kind":"transition","label":"pay"},{"id":"t_ship","from":"s_paid","to":"s_shipped","kind":"transition","label":"ship"},{"id":"t_done","from":"s_shipped","to":"s_final","kind":"transition"},{"id":"t_cancel_placed","from":"s_placed","to":"s_cancelled","kind":"transition","label":"cancel"},{"id":"t_cancel_paid","from":"s_paid","to":"s_cancelled","kind":"transition","label":"refund"},{"id":"t_cancel_done","from":"s_cancelled","to":"s_final","kind":"transition"},{"id":"f_a1","from":"a_init","to":"a_validate","kind":"control-flow"},{"id":"f_a2","from":"a_validate","to":"a_risk","kind":"control-flow"},{"id":"f_a3","from":"a_risk","to":"a_3ds","kind":"control-flow","guard":"amount > 250"},{"id":"f_a4","from":"a_risk","to":"a_merge","kind":"control-flow","guard":"else"},{"id":"f_a5","from":"a_3ds","to":"a_merge","kind":"control-flow"},{"id":"f_a6","from":"a_merge","to":"a_fork","kind":"control-flow"},{"id":"f_a7","from":"a_fork","to":"a_capture","kind":"control-flow"},{"id":"f_a8","from":"a_fork","to":"a_receipt","kind":"control-flow"},{"id":"f_a9","from":"a_capture","to":"a_join","kind":"control-flow"},{"id":"f_a10","from":"a_receipt","to":"a_join","kind":"control-flow"},{"id":"f_a11","from":"a_join","to":"a_final","kind":"control-flow"},{"id":"f_p1","from":"p_start","to":"p_check","kind":"sequence-flow"},{"id":"f_p2","from":"p_check","to":"p_gw_stock","kind":"sequence-flow"},{"id":"f_p3","from":"p_gw_stock","to":"p_pay","kind":"sequence-flow","label":"yes","guard":"inStock"},{"id":"f_p4","from":"p_gw_stock","to":"p_backorder","kind":"sequence-flow","label":"no","guard":"else"},{"id":"f_p5","from":"p_backorder","to":"p_end_cancel","kind":"sequence-flow"},{"id":"f_p6","from":"p_pay","to":"p_split","kind":"sequence-flow"},{"id":"f_p7","from":"p_split","to":"p_pick","kind":"sequence-flow"},{"id":"f_p8","from":"p_split","to":"p_invoice","kind":"sequence-flow"},{"id":"f_p9","from":"p_pick","to":"p_sync","kind":"sequence-flow"},{"id":"f_p10","from":"p_invoice","to":"p_sync","kind":"sequence-flow"},{"id":"f_p11","from":"p_sync","to":"p_ship","kind":"sequence-flow"},{"id":"f_p12","from":"p_ship","to":"p_end","kind":"sequence-flow"},{"id":"r_c_gw_orders","from":"c_gateway","to":"c_orders","kind":"dependency","label":"REST"},{"id":"r_c_orders_pay","from":"c_orders","to":"c_payments","kind":"dependency","label":"gRPC"},{"id":"r_c_pay_ledger","from":"c_payments","to":"c_ledger","kind":"dependency"},{"id":"r_c_orders_notify","from":"c_orders","to":"c_notify","kind":"flow","label":"order.placed"},{"id":"r_c_pay_notify","from":"c_payments","to":"c_notify","kind":"flow","label":"payment.captured"},{"id":"r_d_browser_cluster","from":"d_browser","to":"d_cluster","kind":"association","label":"HTTPS"},{"id":"r_d_web","from":"d_art_web","to":"d_cluster","kind":"deployment"},{"id":"r_d_orders","from":"d_art_orders","to":"d_cluster","kind":"deployment"},{"id":"r_d_pay","from":"d_art_pay","to":"d_cluster","kind":"deployment"},{"id":"r_d_cluster_db","from":"d_cluster","to":"d_db","kind":"association","label":"TLS 5432"}],"views":[{"id":"cross_layer","type":"archimate","title":"Cross-layer relationships","viewpoint":"Layered viewpoint","nodes":[{"ref":"customer","row":0,"col":0},{"ref":"bs_ordering","row":0,"col":1},{"ref":"bp_o2c","row":0,"col":2},{"ref":"sales_clerk","row":0,"col":3},{"ref":"as_order","row":1,"col":2},{"ref":"as_payment","row":1,"col":3},{"ref":"web_shop","row":2,"col":0},{"ref":"ai_order_api","row":2,"col":1},{"ref":"order_svc","row":2,"col":2},{"ref":"payment_svc","row":2,"col":3},{"ref":"ts_db","row":3,"col":2},{"ref":"art_pay","row":3,"col":3},{"ref":"pg","row":4,"col":2},{"ref":"k8s","row":4,"col":3}],"groups":[{"kind":"lane","label":"Business","tone":"cloud","wraps":["customer","bs_ordering","bp_o2c","sales_clerk"]},{"kind":"lane","label":"Application","tone":"frontend","wraps":["as_order","as_payment","web_shop","ai_order_api","order_svc","payment_svc"]},{"kind":"lane","label":"Technology","tone":"backend","wraps":["ts_db","art_pay","pg","k8s"]}],"exclude":["r_payapi_order","r_k8s_art_order"]},{"id":"app_cooperation","type":"archimate","title":"Application cooperation","viewpoint":"Application cooperation viewpoint","nodes":[{"ref":"web_shop","row":1,"col":0},{"ref":"ai_order_api","row":1,"col":1},{"ref":"order_svc","row":1,"col":2},{"ref":"ai_pay_api","row":0,"col":2},{"ref":"payment_svc","row":0,"col":3},{"ref":"ev_order_placed","row":1,"col":3},{"ref":"billing_svc","row":1,"col":4},{"ref":"do_order","row":2,"col":2},{"ref":"crm","row":2,"col":3},{"ref":"do_invoice","row":2,"col":4}],"groups":[{"kind":"boundary","label":"Order-to-cash domain","tone":"frontend","wraps":["ai_order_api","order_svc","ai_pay_api","payment_svc","ev_order_placed","billing_svc","do_order","do_invoice"]}],"exclude":["r_as_pay_order"]},{"id":"motivation","type":"archimate","title":"Why we are doing this","viewpoint":"Motivation viewpoint","nodes":[{"ref":"cfo","row":0,"col":0},{"ref":"drv_cash","row":0,"col":1},{"ref":"goal_dso","row":0,"col":2},{"ref":"out_auto","row":1,"col":2},{"ref":"cap_fulfil","row":1,"col":3},{"ref":"prin_api","row":2,"col":0},{"ref":"req_pay","row":2,"col":1},{"ref":"req_audit","row":2,"col":2},{"ref":"payment_svc","row":3,"col":1},{"ref":"order_svc","row":3,"col":2}]},{"id":"business_process","type":"archimate","title":"Business process cooperation","viewpoint":"Business process cooperation viewpoint","nodes":[{"ref":"sales_clerk","row":0,"col":0},{"ref":"bp_o2c","row":0,"col":1.5},{"ref":"bp_take","row":1,"col":1},{"ref":"bp_bill","row":1,"col":2},{"ref":"bo_order","row":2,"col":1},{"ref":"bo_invoice","row":2,"col":2},{"ref":"as_order","row":1,"col":0},{"ref":"as_invoice","row":1,"col":3}],"exclude":["r_as_order_o2c"]},{"id":"fulfilment_bpmn","type":"bpmn","title":"Order fulfilment process","vars":{"inStock":true},"nodes":[{"ref":"p_start","row":0,"col":0},{"ref":"p_check","row":0,"col":1},{"ref":"p_gw_stock","row":0,"col":2},{"ref":"p_pay","row":0,"col":3},{"ref":"p_split","row":0,"col":4},{"ref":"p_invoice","row":0,"col":5},{"ref":"p_backorder","row":1,"col":2},{"ref":"p_end_cancel","row":1,"col":3},{"ref":"p_pick","row":2,"col":5},{"ref":"p_sync","row":2,"col":6},{"ref":"p_ship","row":2,"col":7},{"ref":"p_end","row":2,"col":8}],"groups":[{"kind":"lane","label":"Sales","tone":"cloud","wraps":["p_start","p_check","p_gw_stock","p_pay","p_split","p_invoice","p_backorder","p_end_cancel"]},{"kind":"lane","label":"Warehouse","tone":"backend","wraps":["p_pick","p_sync","p_ship","p_end"]}]},{"id":"payment_activity","type":"activity","title":"Authorise and capture payment","vars":{"amount":320},"nodes":[{"ref":"a_init","row":0,"col":0},{"ref":"a_validate","row":0,"col":1},{"ref":"a_risk","row":0,"col":2},{"ref":"a_3ds","row":1,"col":3},{"ref":"a_merge","row":0,"col":4},{"ref":"a_fork","row":0,"col":5},{"ref":"a_capture","row":0,"col":6},{"ref":"a_receipt","row":1,"col":6},{"ref":"a_join","row":0,"col":7},{"ref":"a_final","row":0,"col":8}]},{"id":"order_states","type":"state","title":"Order lifecycle","nodes":[{"ref":"s_init","row":0,"col":0},{"ref":"s_draft","row":0,"col":1},{"ref":"s_placed","row":0,"col":2},{"ref":"s_paid","row":0,"col":3},{"ref":"s_shipped","row":0,"col":4},{"ref":"s_final","row":0,"col":5},{"ref":"s_cancelled","row":1,"col":3}]},{"id":"checkout_sequence","type":"sequence","title":"Checkout and payment","participants":["customer","web_shop","order_svc","payment_svc","billing_svc"],"messages":[{"from":"customer","to":"web_shop","label":"submit cart"},{"from":"web_shop","to":"order_svc","label":"POST /orders"},{"from":"order_svc","to":"order_svc","label":"validate lines","kind":"self"},{"from":"order_svc","to":"payment_svc","label":"authorise(payment)"},{"from":"payment_svc","to":"order_svc","label":"authorised","kind":"reply"},{"from":"order_svc","to":"billing_svc","label":"order.placed","kind":"async"},{"from":"order_svc","to":"web_shop","label":"201 Created","kind":"reply"},{"from":"web_shop","to":"customer","label":"confirmation","kind":"reply"}],"fragments":[{"kind":"alt","label":"payment authorised","from":3,"to":5}]},{"id":"use_cases","type":"usecase","title":"Ordering use cases","nodes":[{"ref":"uc_actor_customer","row":1,"col":0},{"ref":"uc_actor_clerk","row":2,"col":0},{"ref":"uc_place","row":0,"col":1},{"ref":"uc_track","row":1,"col":1},{"ref":"uc_cancel","row":2,"col":1},{"ref":"uc_pay","row":0,"col":2},{"ref":"uc_refund","row":2,"col":2},{"ref":"uc_actor_psp","row":1,"col":3}],"groups":[{"kind":"system","label":"Web Shop","wraps":["uc_place","uc_track","uc_cancel","uc_pay","uc_refund"]}]},{"id":"domain_classes","type":"class","title":"Order domain model","nodes":[{"ref":"OrderService","row":0,"col":0},{"ref":"PaymentGateway","row":0,"col":1.5},{"ref":"Order","row":1,"col":0},{"ref":"CardGateway","row":1,"col":1},{"ref":"WalletGateway","row":1,"col":2},{"ref":"OrderLine","row":2,"col":0},{"ref":"Payment","row":2,"col":1},{"ref":"PaymentMethod","row":2,"col":2},{"ref":"OrderStatus","row":1,"col":3}]},{"id":"components","type":"component","title":"Runtime components","nodes":[{"ref":"c_gateway","row":0,"col":0},{"ref":"c_orders","row":0,"col":1},{"ref":"c_payments","row":0,"col":2},{"ref":"c_notify","row":1,"col":1},{"ref":"c_ledger","row":1,"col":2}],"groups":[{"kind":"package","label":"order-to-cash","wraps":["c_orders","c_payments","c_notify","c_ledger"]}]},{"id":"deployment","type":"deployment","title":"Production deployment","nodes":[{"ref":"d_browser","row":1,"col":0},{"ref":"d_cluster","row":1,"col":1},{"ref":"d_db","row":1,"col":2},{"ref":"d_art_web","row":0,"col":0},{"ref":"d_art_orders","row":0,"col":1},{"ref":"d_art_pay","row":0,"col":2}]},{"id":"technology","type":"archimate","title":"Technology usage","viewpoint":"Technology usage viewpoint","nodes":[{"ref":"order_svc","row":0,"col":1},{"ref":"billing_svc","row":0,"col":2},{"ref":"art_order","row":1,"col":0},{"ref":"ts_db","row":1,"col":1},{"ref":"ts_stream","row":1,"col":2},{"ref":"pg","row":2,"col":1},{"ref":"kafka","row":2,"col":2},{"ref":"edge","row":3,"col":0},{"ref":"k8s","row":3,"col":1.5}],"groups":[{"kind":"boundary","label":"Platform","tone":"backend","wraps":["ts_db","ts_stream","pg","kafka","k8s"]}]},{"id":"migration","type":"archimate","title":"Migration roadmap","viewpoint":"Implementation and migration viewpoint","nodes":[{"ref":"plat_base","row":0,"col":0},{"ref":"plat_target","row":0,"col":2},{"ref":"gap_billing","row":1,"col":0},{"ref":"wp_billing","row":1,"col":1},{"ref":"wp_payments","row":2,"col":0},{"ref":"del_api","row":2,"col":1},{"ref":"payment_svc","row":2,"col":2}]}]};
 const STORE_KEY = 'archify-enterprise-studio:model:v1';
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...children) => {
@@ -2377,8 +2549,52 @@ const h = (tag, attrs = {}, ...children) => {
 // Native append() stringifies arrays and null; this accepts the same children as h().
 const add = (parent, ...children) => parent.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false));
 
+// Icons: 24x24 stroked paths, drawn with currentColor.
+const ICON_PATHS = {
+  layers: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5',
+  views: 'M4 5h7v6H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 13h7v6H4z',
+  check: 'M3 12h4l3-8 4 16 3-8h4',
+  tasks: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
+  code: 'm8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
+  model: 'M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  panel: 'M4 4h16v16H4zM15 4v16',
+  close: 'M6 6l12 12M18 6 6 18',
+  play: 'M7 5v14l11-7z',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  step: 'M6 5v14l9-7zM18 5v14',
+  restart: 'M4 4v6h6M4.5 15a8 8 0 1 0 2-8.5L4 10',
+  stop: 'M6 6h12v12H6z',
+  sun: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+  chevron: 'm6 9 6 6 6-6',
+  enterprise: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5',
+  process: 'M4 12h4l2-3h4l2 3h4M8 12v5h8v-5',
+  interaction: 'M7 4v16M17 4v16M7 9h10M17 15H7',
+  structure: 'M10 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4zM12 8v4M6 16v-4h12v4',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  back: 'M19 12H5M11 6l-6 6 6 6',
+  drill: 'M7 17 17 7M9 7h8v8',
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'i'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', ICON_PATHS[name]);
+  svg.append(path);
+  return svg;
+}
+const FAMILY_STYLE = {
+  Enterprise: { icon: 'enterprise', tone: 'var(--fam-enterprise)', note: 'ArchiMate viewpoints' },
+  Process: { icon: 'process', tone: 'var(--fam-process)', note: 'how work flows' },
+  Interaction: { icon: 'interaction', tone: 'var(--fam-interaction)', note: 'who talks to whom' },
+  Structure: { icon: 'structure', tone: 'var(--fam-structure)', note: 'what the system is made of' },
+};
+const familyOf = (view) => VIEW_TYPES[view.type].family;
+const familyStyle = (family) => FAMILY_STYLE[family] || { icon: 'views', tone: 'var(--text-3)', note: '' };
+
 // A stored model that no longer validates is never thrown away: it is handed
-// back as text so the Model tab can show it for repair.
+// back as text so the Model panel can show it for repair.
 function loadStored() {
   let raw = null;
   try { raw = localStorage.getItem(STORE_KEY); } catch (error) { return {}; }
@@ -2390,8 +2606,8 @@ const stored = loadStored();
 const state = {
   model: stored.model || structuredClone(EXAMPLE),
   viewId: null, tab: stored.rejected ? 'model' : 'inspect', selected: null, // selected: { type: 'element' | 'relationship', id }
-  codeTarget: 'typescript', codeFile: 0, phase: 'all', query: '', preset: null,
-  zoom: 1, panX: 0, panY: 0, fitted: false, run: null, adding: false, sourceDraft: stored.rejected || null,
+  codeTarget: 'typescript', codeFile: 0, phase: 'all', preset: null, panelOpen: true, menu: null, trail: [], // trail: [{ viewId, element }] of views drilled down from
+  zoom: 1, panX: 0, panY: 0, fitted: false, run: null, sourceDraft: stored.rejected || null,
   sourceError: stored.rejected ? [{ severity: 'error', message: 'Your saved model has errors, so the example is shown instead. Your JSON is below: fix it and press Apply, or press Discard edits to drop it.' }] : null,
 };
 
@@ -2404,17 +2620,20 @@ state.viewId = initialView();
 
 const currentView = () => state.model.views.find((view) => view.id === state.viewId) || state.model.views[0];
 const elementById = (id) => state.model.elements.find((element) => element.id === id);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const viewSize = (view) => view.type === 'sequence' ? (view.participants || []).length : (view.nodes || []).length;
 function effectiveTheme() {
   if (state.preset === 'blueprint') return 'blueprint';
   const explicit = document.documentElement.dataset.theme;
   if (explicit === 'dark' || explicit === 'light') return explicit;
   return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
+const isNarrow = () => matchMedia('(max-width: 860px)').matches;
 
 let toastTimer;
 function toast(message) {
   const node = $('toast'); node.textContent = message; node.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { node.hidden = true; }, 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { node.hidden = true; }, 2400);
 }
 async function copyText(text, what) {
   try { await navigator.clipboard.writeText(text); toast(`Copied ${what}`); }
@@ -2453,38 +2672,194 @@ function commit(message) {
   if (message) toast(message);
 }
 
-// ---- Rail -------------------------------------------------------------------
-function renderRail() {
-  const rail = $('rail'); rail.replaceChildren();
-  const families = new Map();
-  for (const view of state.model.views) {
-    const family = VIEW_TYPES[view.type].family;
-    families.set(family, [...(families.get(family) || []), view]);
+// ---- Top bar ----------------------------------------------------------------
+const PANELS = { inspect: ['Overview', 'layers'], check: ['Check', 'check'], tasks: ['Tasks', 'tasks'], code: ['Code', 'code'], model: ['Model', 'model'] };
+function openPanel(tab) {
+  if (state.panelOpen && state.tab === tab && tab !== 'inspect') { state.tab = 'inspect'; }
+  else { state.tab = tab; state.panelOpen = true; }
+  closeMenus(); renderChrome(); renderPanel(); refit();
+}
+function renderTop() {
+  const view = currentView();
+  $('model-title').textContent = state.model.meta?.title || 'Untitled model';
+  const crumbs = $('crumbs'); crumbs.replaceChildren();
+  if (view) {
+    const current = h('button', { class: 'crumb current', type: 'button', title: 'Switch view', 'aria-haspopup': 'menu', 'aria-expanded': state.menu === 'views' ? 'true' : 'false', onclick: (event) => toggleMenu('views', event.currentTarget) }, h('span', { text: view.title }), icon('chevron'));
+    const sep = () => h('span', { class: 'crumb-sep', 'aria-hidden': 'true', text: '/' });
+    if (state.trail.length) {
+      add(crumbs, h('button', { class: 'crumb back', type: 'button', 'aria-label': 'Back', title: 'Back (Backspace)', onclick: goBack }, icon('back')),
+        state.trail.map((step, index) => [h('button', { class: 'crumb', type: 'button', title: `Back to ${viewTitle(step.viewId)}`, onclick: () => goBack(state.trail.length - index) }, viewTitle(step.viewId)), sep()]),
+        current);
+    } else {
+      add(crumbs, h('button', { class: 'crumb', type: 'button', title: 'Show all views', onclick: (event) => toggleMenu('views', event.currentTarget) }, familyOf(view)), sep(), current);
+    }
   }
-  for (const [family, views] of families) {
-    add(rail, h('section', {}, h('div', { class: 'label', text: family }), views.map((view) => h('button', {
-      class: 'view-link', type: 'button', 'aria-current': view.id === state.viewId ? 'true' : 'false', title: VIEW_TYPES[view.type].label,
-      onclick: () => selectView(view.id),
-    }, h('span', { text: view.title }), h('small', { text: view.type })))));
-  }
-  const query = state.query.trim().toLowerCase();
-  const matches = state.model.elements.filter((element) => !query || element.label.toLowerCase().includes(query) || element.kind.includes(query) || element.id.toLowerCase().includes(query)).slice(0, 60);
-  const search = h('input', { class: 'search', id: 'element-search', type: 'search', placeholder: 'Find element…', 'aria-label': 'Find element', value: state.query, oninput: (event) => { state.query = event.target.value; renderRail(); $('element-search').focus(); } });
-  add(rail, h('section', { class: 'elements' }, h('div', { class: 'label', text: `Repository · ${state.model.elements.length}` }), search,
-    matches.map((element) => h('button', { class: 'view-link', type: 'button', style: `--tone: var(--${toneOf(element)})`, onclick: () => focusElement(element.id) }, h('span', { class: 'dot' }), h('span', { text: element.label || element.kind }), h('small', { text: KINDS[element.kind].label.split(' ').pop() })))));
+  const diagnostics = validateModel(state.model).diagnostics;
+  const errors = diagnostics.filter((entry) => entry.severity === 'error').length;
+  const plan = generateTasks(state.model);
+  const active = (tab) => (state.panelOpen && state.tab === tab ? 'true' : 'false');
+  const navButton = (tab, label, iconName, badge) => h('button', { class: 'nav', type: 'button', 'aria-pressed': active(tab), title: label, onclick: () => openPanel(tab) }, icon(iconName), h('span', { class: 'lbl', text: label }), badge);
+  $('actions').replaceChildren(
+    h('button', { class: 'nav', id: 'views-btn', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': state.menu === 'views' ? 'true' : 'false', title: 'Views', onclick: (event) => toggleMenu('views', event.currentTarget) }, icon('views'), h('span', { class: 'lbl', text: 'Views' }), h('span', { class: 'badge', text: String(state.model.views.length) })),
+    navButton('check', 'Check', 'check', diagnostics.length ? h('span', { class: `badge ${errors ? 'bad' : 'warn'}`, text: String(diagnostics.length) }) : h('span', { class: 'badge good', 'aria-label': 'no problems', text: '✓' })),
+    navButton('tasks', 'Tasks', 'tasks', h('span', { class: 'badge', text: String(plan.totals.tasks) })),
+    navButton('code', 'Code', 'code'),
+    navButton('model', 'Model', 'model'),
+    h('button', { class: 'nav icon', id: 'more-btn', type: 'button', 'aria-label': 'More', title: 'Theme, export, reset', 'aria-haspopup': 'menu', 'aria-expanded': state.menu === 'more' ? 'true' : 'false', onclick: (event) => toggleMenu('more', event.currentTarget) }, icon('more')),
+    h('button', { class: 'nav icon', id: 'panel-btn', type: 'button', 'aria-label': state.panelOpen ? 'Hide details panel' : 'Show details panel', title: state.panelOpen ? 'Hide panel' : 'Show panel', 'aria-pressed': state.panelOpen ? 'true' : 'false', onclick: () => { state.panelOpen = !state.panelOpen; renderChrome(); refit(); } }, icon('panel')));
 }
 
-function selectView(id) {
-  state.viewId = id; state.selected = null; state.fitted = false; state.run = null; state.adding = false;
+// ---- Menus ------------------------------------------------------------------
+function closeMenus() { state.menu = null; $('views-menu').hidden = true; $('more-menu').hidden = true; }
+function placeMenu(menu, anchor) {
+  const work = $('work').getBoundingClientRect(); const rect = anchor.getBoundingClientRect();
+  menu.style.top = '6px';
+  const left = Math.min(Math.max(12, rect.left - work.left), work.width - menu.offsetWidth - 12);
+  menu.style.left = `${Math.max(12, left)}px`;
+}
+function toggleMenu(name, anchor) {
+  if (state.menu === name) { closeMenus(); renderTop(); return; }
+  closeMenus(); state.menu = name;
+  const menu = $(`${name}-menu`);
+  (name === 'views' ? fillViewsMenu : fillMoreMenu)(menu);
+  menu.hidden = false; placeMenu(menu, anchor); renderTop();
+  menu.querySelector('[aria-current="true"], .menu-item')?.focus();
+}
+function viewGroups() {
+  const families = new Map();
+  for (const view of state.model.views) families.set(familyOf(view), [...(families.get(familyOf(view)) || []), view]);
+  return families;
+}
+function fillViewsMenu(menu) {
+  menu.replaceChildren();
+  for (const [family, views] of viewGroups()) {
+    const style = familyStyle(family);
+    add(menu, h('div', { class: 'group', text: family }), views.map((view) => h('button', {
+      class: 'menu-item', type: 'button', role: 'menuitem', 'aria-current': view.id === state.viewId ? 'true' : 'false', title: VIEW_TYPES[view.type].label,
+      onclick: () => { closeMenus(); selectView(view.id); },
+    }, h('span', { class: 'dot', style: `--tone:${style.tone}` }), h('span', { text: view.title }), h('small', { text: view.type === 'archimate' ? 'ArchiMate' : view.type === 'bpmn' ? 'BPMN' : VIEW_TYPES[view.type].label.replace(/^UML /, '') }))));
+  }
+  add(menu, h('div', { class: 'foot' }, h('kbd', { text: '[' }), h('kbd', { text: ']' }), 'previous and next view'));
+}
+const THEME_CYCLE = ['auto', 'dark', 'light', 'blueprint'];
+let themeChoice = 'auto'; const hostTheme = document.documentElement.dataset.theme;
+function fillMoreMenu(menu) {
+  menu.replaceChildren(
+    h('div', { class: 'group', text: 'Theme' }),
+    THEME_CYCLE.map((choice) => h('button', { class: 'menu-item', type: 'button', role: 'menuitemradio', 'aria-checked': themeChoice === choice ? 'true' : 'false', 'aria-current': themeChoice === choice ? 'true' : 'false', onclick: () => { setTheme(choice); closeMenus(); renderTop(); } }, icon('sun'), h('span', { text: choice[0].toUpperCase() + choice.slice(1) }), themeChoice === choice ? h('small', { text: 'current' }) : null)),
+    h('hr'),
+    h('button', { class: 'menu-item', type: 'button', role: 'menuitem', onclick: () => { closeMenus(); renderTop(); copyText(renderView(state.model, currentView().id, { theme: effectiveTheme() }).svg, 'SVG'); } }, icon('copy'), h('span', { text: 'Copy this view as SVG' })),
+    h('button', { class: 'menu-item', type: 'button', role: 'menuitem', onclick: () => { closeMenus(); state.model = structuredClone(EXAMPLE); state.viewId = state.model.views[0].id; state.selected = null; state.fitted = false; commit('Example model loaded'); } }, icon('reset'), h('span', { text: 'Load the example model' })));
+  menu.style.width = '260px';
+}
+function setTheme(choice) {
+  themeChoice = choice;
+  const root = document.documentElement;
+  state.preset = themeChoice === 'blueprint' ? 'blueprint' : null;
+  if (state.preset) root.dataset.preset = 'blueprint'; else delete root.dataset.preset;
+  if (themeChoice === 'dark' || themeChoice === 'light') root.dataset.theme = themeChoice;
+  else if (themeChoice === 'blueprint') root.dataset.theme = 'dark';
+  else if (hostTheme) root.dataset.theme = hostTheme; else delete root.dataset.theme;
+  renderCanvas();
+}
+
+// ---- Search -----------------------------------------------------------------
+const search = { items: [], active: 0 };
+function searchItems(query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  const views = state.model.views.filter((view) => view.title.toLowerCase().includes(q) || view.type.includes(q) || (view.viewpoint || '').toLowerCase().includes(q)).slice(0, 5)
+    .map((view) => ({ type: 'view', id: view.id, label: view.title, note: VIEW_TYPES[view.type].label, tone: familyStyle(familyOf(view)).tone }));
+  const elements = state.model.elements.filter((element) => (element.label || '').toLowerCase().includes(q) || element.kind.includes(q) || element.id.toLowerCase().includes(q) || (KINDS[element.kind]?.label || '').toLowerCase().includes(q)).slice(0, 30)
+    .map((element) => ({ type: 'element', id: element.id, label: element.label || element.kind, note: KINDS[element.kind].label, tone: `var(--${toneOf(element)})` }));
+  return [...views, ...elements];
+}
+function renderResults() {
+  const input = $('search'); const box = $('results');
+  search.items = searchItems(input.value);
+  if (!input.value.trim() || document.activeElement !== input) { box.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+  search.active = Math.min(search.active, Math.max(0, search.items.length - 1));
+  box.replaceChildren();
+  if (!search.items.length) add(box, h('div', { class: 'result' }, h('span', { class: 'empty', text: `Nothing in this model matches “${input.value.trim()}”.` })));
+  let lastType = null;
+  search.items.forEach((item, index) => {
+    if (item.type !== lastType) { add(box, h('div', { class: 'group', text: item.type === 'view' ? 'Views' : 'Elements' })); lastType = item.type; }
+    add(box, h('button', { class: 'result', type: 'button', role: 'option', id: `result-${index}`, 'aria-selected': index === search.active ? 'true' : 'false', onmousedown: (event) => event.preventDefault(), onclick: () => chooseResult(item) },
+      h('span', { class: 'dot', style: `--tone:${item.tone}` }), h('span', { text: item.label }), h('small', { text: item.note })));
+  });
+  input.setAttribute('aria-expanded', 'true');
+  input.setAttribute('aria-activedescendant', search.items.length ? `result-${search.active}` : '');
+  box.hidden = false;
+  box.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+}
+function chooseResult(item) {
+  const input = $('search'); input.value = ''; input.blur(); $('results').hidden = true;
+  if (item.type === 'view') selectView(item.id); else focusElement(item.id);
+}
+$('search').addEventListener('input', () => { search.active = 0; renderResults(); });
+$('search').addEventListener('focus', renderResults);
+$('search').addEventListener('blur', () => { $('results').hidden = true; $('search').setAttribute('aria-expanded', 'false'); });
+$('search').addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); if (!search.items.length) return; search.active = (search.active + (event.key === 'ArrowDown' ? 1 : -1) + search.items.length) % search.items.length; renderResults(); }
+  else if (event.key === 'Enter') { event.preventDefault(); if (search.items[search.active]) chooseResult(search.items[search.active]); }
+  else if (event.key === 'Escape') { event.target.value = ''; event.target.blur(); }
+});
+
+const viewTitle = (id) => state.model.views.find((view) => view.id === id)?.title || id;
+const detailOf = (element) => (element?.detail && state.model.views.some((view) => view.id === element.detail) ? element.detail : null);
+function selectView(id, { keepTrail = false } = {}) {
+  if (!keepTrail) state.trail = [];
+  state.viewId = id; state.selected = null; state.fitted = false; state.run = null; state.pendingChoice = null;
   try { history.replaceState(null, '', `#${viewSlug(id)}`); } catch (error) { location.hash = viewSlug(id); }
+  renderAll();
+}
+// Double-clicking an element opens the view that details it, keeping a trail
+// back to where you came from.
+function drillInto(id) {
+  const element = elementById(id); if (!element) return;
+  const target = detailOf(element);
+  if (!target) {
+    state.selected = { type: 'element', id }; state.tab = 'inspect'; state.panelOpen = true;
+    applySelection($('canvas-inner').querySelector('svg')); renderChrome(); renderPanel();
+    toast(`${element.label || 'This element'} has no detail view yet. Pick one under Detail view in the card.`);
+    return;
+  }
+  if (target === state.viewId) { toast('This is already its detail view.'); return; }
+  state.trail = [...state.trail, { viewId: state.viewId, element: id }];
+  selectView(target, { keepTrail: true });
+}
+function goBack(levels = 1) {
+  if (!state.trail.length) return;
+  const steps = Math.max(1, Math.min(state.trail.length, typeof levels === 'number' ? levels : 1));
+  const step = state.trail[state.trail.length - steps];
+  state.trail = state.trail.slice(0, state.trail.length - steps);
+  selectView(step.viewId, { keepTrail: true });
+  state.selected = { type: 'element', id: step.element }; state.tab = 'inspect';
   renderAll();
 }
 function focusElement(id) {
   const view = currentView();
   const here = view.type === 'sequence' ? (view.participants || []).includes(id) : (view.nodes || []).some((node) => node.ref === id);
-  if (!here) { const other = viewsOfElement(state.model, id)[0]; if (other) { state.viewId = other.id; state.fitted = false; state.run = null; } }
-  state.selected = { type: 'element', id }; state.tab = 'inspect';
+  if (!here) { const other = viewsOfElement(state.model, id)[0]; if (other) { state.viewId = other.id; state.fitted = false; state.run = null; state.trail = []; } }
+  state.selected = { type: 'element', id }; state.tab = 'inspect'; state.panelOpen = true;
   renderAll();
+}
+
+// ---- Page heading -----------------------------------------------------------
+function renderHead() {
+  const view = currentView(); const head = $('page-head'); head.replaceChildren();
+  if (!view) return;
+  const family = familyOf(view); const style = familyStyle(family);
+  const count = viewSize(view);
+  const relCount = view.type === 'sequence' ? (view.messages || []).length : viewRelationships(state.model, view).length;
+  const about = view.doc || (view.viewpoint
+    ? `${view.viewpoint} over ${plural(count, 'element')} and ${plural(relCount, 'relationship')}, drawn from the shared repository.`
+    : `A ${VIEW_TYPES[view.type].label} of ${plural(count, view.type === 'sequence' ? 'participant' : 'element')} and ${plural(relCount, view.type === 'sequence' ? 'message' : 'relationship')}, drawn from the shared repository.`);
+  add(head,
+    h('div', { class: 'kicker', style: `--fam:${style.tone}` }, h('span', { class: 'chip-ico' }, icon(style.icon)), h('span', { text: VIEW_TYPES[view.type].label }),
+      state.trail.length ? h('span', { text: `· detail of ${elementById(state.trail[state.trail.length - 1].element)?.label || 'element'}` }) : null),
+    h('h1', { text: view.title }),
+    h('p', { text: about }));
 }
 
 // ---- Canvas -----------------------------------------------------------------
@@ -2494,23 +2869,55 @@ function renderCanvas() {
   const inner = $('canvas-inner');
   if (!view) { inner.replaceChildren(); return; }
   try { rendered = renderView(state.model, view.id, { theme: effectiveTheme() }); }
-  catch (error) { inner.replaceChildren(h('p', { class: 'diag error', text: error.message })); return; }
+  catch (error) { inner.replaceChildren(h('p', { class: 'callout error', text: error.message })); return; }
   inner.innerHTML = rendered.svg;
   const svg = inner.querySelector('svg');
   if (!state.fitted) fit();
   applyTransform();
+  decorateDrill(svg);
   applySelection(svg);
   drawTokens(svg);
-  renderCanvasTools();
+  renderDock();
 }
-function fit() {
+// A small badge marks every node that opens a detail view on double-click.
+function decorateDrill(svg) {
+  if (!svg || !rendered?.layout?.nodes) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const node of rendered.layout.nodes) {
+    const target = detailOf(node.element); if (!target) continue;
+    const group = [...svg.querySelectorAll('.ea-node')].find((entry) => entry.dataset.id === node.id); if (!group) continue;
+    const cx = node.x + node.w - 1; const cy = node.y + node.h - 1;
+    const badge = document.createElementNS(NS, 'g'); badge.setAttribute('class', 'ea-drill');
+    const title = document.createElementNS(NS, 'title'); title.textContent = `Double-click to open ${viewTitle(target)}`;
+    const circle = document.createElementNS(NS, 'circle'); circle.setAttribute('cx', cx); circle.setAttribute('cy', cy); circle.setAttribute('r', 8);
+    const arrow = document.createElementNS(NS, 'path'); arrow.setAttribute('d', `M${cx - 3} ${cy + 3}L${cx + 3} ${cy - 3}M${cx - 1.5} ${cy - 3}H${cx + 3}V${cy + 1.5}`);
+    badge.append(title, circle, arrow); group.append(badge);
+    group.setAttribute('aria-label', `${group.getAttribute('aria-label')}. Opens ${viewTitle(target)}`);
+  }
+}
+// The free area for the diagram: below the page heading, above the dock, and
+// left of the details card when it is open.
+function freeArea() {
   const canvas = $('canvas');
-  const scale = Math.min(1.4, (canvas.clientWidth - 24) / rendered.width, (canvas.clientHeight - 24) / rendered.height);
+  const headBottom = $('page-head').offsetTop + $('page-head').offsetHeight;
+  const right = state.panelOpen && !isNarrow() ? $('side').offsetWidth + 32 : 16;
+  const bottom = isNarrow() ? 136 : 96;
+  return { left: 16, top: headBottom + 12, width: Math.max(120, canvas.clientWidth - 16 - right), height: Math.max(120, canvas.clientHeight - headBottom - 12 - bottom) };
+}
+// The renderer reserves a title band at the top of every diagram; the page
+// heading replaces it, so the fit ignores that band.
+const TITLE_BAND = 40;
+function fit() {
+  if (!rendered) return;
+  const area = freeArea();
+  const height = rendered.height - TITLE_BAND;
+  const scale = Math.min(1.25, area.width / rendered.width, area.height / height);
   state.zoom = Math.max(0.2, scale || 1);
-  state.panX = Math.max(12, (canvas.clientWidth - rendered.width * state.zoom) / 2);
-  state.panY = Math.max(12, (canvas.clientHeight - rendered.height * state.zoom) / 2);
+  state.panX = area.left + Math.max(0, (area.width - rendered.width * state.zoom) / 2);
+  state.panY = area.top - TITLE_BAND * state.zoom + Math.max(0, (area.height - height * state.zoom) / 2);
   state.fitted = true;
 }
+function refit() { if (rendered) { fit(); applyTransform(); } }
 function applyTransform() { $('canvas-inner').style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`; }
 function zoomBy(factor, cx, cy) {
   const canvas = $('canvas'); const rect = canvas.getBoundingClientRect();
@@ -2543,6 +2950,7 @@ function applySelection(svg) {
 
 // Pointer handling: drag the background to pan, drag a node to move it on the grid.
 const pointer = { mode: null, startX: 0, startY: 0, moved: false, target: null, origin: null };
+const lastClick = { id: null, at: 0 };
 function gridTarget(x, y) {
   const layout = rendered.layout;
   const axis = (key, center, value) => {
@@ -2562,6 +2970,7 @@ function gridTarget(x, y) {
 }
 $('canvas').addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
+  if (state.menu) { closeMenus(); renderTop(); }
   const nodeEl = event.target.closest('.ea-node'); const view = currentView();
   pointer.startX = event.clientX; pointer.startY = event.clientY; pointer.moved = false;
   pointer.target = event.target.closest('.ea-node, .ea-edge');
@@ -2596,20 +3005,25 @@ $('canvas').addEventListener('pointerup', (event) => {
   if (!target) { state.selected = null; }
   else if (target.classList.contains('ea-node')) {
     if (state.run && tryFire(target.dataset.id)) return;
+    // The canvas captures the pointer, so a native dblclick lands on the canvas;
+    // two clicks on one node within the double-click window open its detail view.
+    const now = performance.now();
+    if (lastClick.id === target.dataset.id && now - lastClick.at < 400) { lastClick.id = null; drillInto(target.dataset.id); return; }
+    lastClick.id = target.dataset.id; lastClick.at = now;
     state.selected = { type: 'element', id: target.dataset.id };
   } else if (target.dataset.id) state.selected = { type: 'relationship', id: target.dataset.id };
-  state.tab = 'inspect';
-  applySelection($('canvas-inner').querySelector('svg')); renderPanel();
+  if (state.selected) { state.tab = 'inspect'; state.panelOpen = true; }
+  else if (state.tab !== 'inspect') { applySelection($('canvas-inner').querySelector('svg')); return; }
+  applySelection($('canvas-inner').querySelector('svg')); renderChrome(); renderPanel();
 });
 $('canvas').addEventListener('wheel', (event) => { event.preventDefault(); zoomBy(event.deltaY < 0 ? 1.12 : 1 / 1.12, event.clientX, event.clientY); }, { passive: false });
 $('canvas').addEventListener('keydown', (event) => {
   const node = event.target.closest?.('.ea-node');
-  if (node && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); state.selected = { type: 'element', id: node.dataset.id }; state.tab = 'inspect'; applySelection($('canvas-inner').querySelector('svg')); renderPanel(); }
-  if (event.key === 'Escape') { state.selected = null; applySelection($('canvas-inner').querySelector('svg')); renderPanel(); }
+  if (node && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); state.selected = { type: 'element', id: node.dataset.id }; state.tab = 'inspect'; state.panelOpen = true; applySelection($('canvas-inner').querySelector('svg')); renderChrome(); renderPanel(); }
 });
 $('zoom-in').addEventListener('click', () => zoomBy(1.2));
 $('zoom-out').addEventListener('click', () => zoomBy(1 / 1.2));
-$('zoom-fit').addEventListener('click', () => { fit(); applyTransform(); });
+$('zoom-fit').addEventListener('click', refit);
 
 // ---- Simulation -------------------------------------------------------------
 const executable = (view) => ['activity', 'bpmn', 'state'].includes(view.type);
@@ -2633,43 +3047,23 @@ function drawTokens(svg) {
   }
   for (const entry of enabled(state.run)) for (const node of svg.querySelectorAll('.ea-node')) if (node.dataset.id === entry.node) node.classList.add('is-enabled');
 }
+function afterFire() { drawTokens($('canvas-inner').querySelector('svg')); renderDock(); renderPanel(); }
 function tryFire(nodeId) {
   const entry = enabled(state.run).find((item) => item.node === nodeId);
   if (!entry) return false;
-  if (entry.choices.length > 1) { state.pendingChoice = entry; renderCanvasTools(); return true; }
+  if (entry.choices.length > 1) { state.pendingChoice = entry; renderDock(); return true; }
   fire(state.run, nodeId, entry.choices[0]); state.pendingChoice = null;
-  drawTokens($('canvas-inner').querySelector('svg')); renderCanvasTools(); renderPanel();
+  afterFire();
   return true;
 }
 function stepRun() {
   const next = enabled(state.run)[0]; if (!next) return;
   tryFire(next.node);
 }
-function renderCanvasTools() {
-  const tools = $('canvas-tools'); const view = currentView(); tools.replaceChildren();
-  if (!view) return;
-  if (view.type !== 'sequence') add(tools, h('button', { class: 'btn small', type: 'button', 'aria-pressed': state.adding ? 'true' : 'false', onclick: () => { state.adding = !state.adding; renderAddPopover(); renderCanvasTools(); } }, '+ Element'));
-  if (executable(view)) {
-    if (!state.run) add(tools, h('button', { class: 'btn small', type: 'button', onclick: () => { state.run = createRun(state.model, view.id); state.pendingChoice = null; state.selected = null; renderCanvas(); renderPanel(); } }, '▶ Run tokens'));
-    else {
-      const ready = enabled(state.run);
-      add(tools, 
-        h('button', { class: 'btn small', type: 'button', disabled: !ready.length || Boolean(state.pendingChoice), onclick: stepRun }, 'Step'),
-        h('button', { class: 'btn small', type: 'button', onclick: () => { state.run = createRun(state.model, view.id); state.pendingChoice = null; renderCanvas(); renderPanel(); } }, 'Restart'),
-        h('button', { class: 'btn small', type: 'button', onclick: () => { state.run = null; state.pendingChoice = null; renderCanvas(); renderPanel(); } }, 'Stop'),
-        h('span', { class: 'sim-status', text: state.run.done ? `Completed in ${state.run.steps} steps` : ready.length ? `Step ${state.run.steps} · ${state.run.tokens.length} token${state.run.tokens.length === 1 ? '' : 's'} · click a dashed node` : 'Deadlock: tokens are waiting' }),
-      );
-      if (state.pendingChoice) {
-        add(tools, h('span', { class: 'sim-status', text: 'Choose a branch:' }), state.pendingChoice.choices.map((flowId) => {
-          const rel = state.model.relationships.find((entry) => entry.id === flowId);
-          return h('button', { class: 'btn small', type: 'button', onclick: () => { fire(state.run, state.pendingChoice.node, flowId); state.pendingChoice = null; drawTokens($('canvas-inner').querySelector('svg')); renderCanvasTools(); renderPanel(); } }, rel.label || rel.guard || elementById(rel.to).label);
-        }));
-      }
-    }
-  }
-}
+function startRun() { state.run = createRun(state.model, currentView().id); state.pendingChoice = null; state.selected = null; state.tab = 'inspect'; renderCanvas(); renderChrome(); renderPanel(); }
+function stopRun() { state.run = null; state.pendingChoice = null; renderCanvas(); renderPanel(); }
 
-// ---- Add element ------------------------------------------------------------
+// ---- Dock: add an element, or drive a token run ------------------------------
 const VIEW_KINDS = {
   archimate: (spec) => spec.family === 'archimate', bpmn: (spec) => spec.family === 'bpmn',
   activity: (spec, kind) => ['initial', 'final', 'action', 'decision', 'merge', 'fork', 'join', 'object-node'].includes(kind),
@@ -2685,74 +3079,114 @@ function uniqueId(base) {
   while (taken.has(id)) { id = `${base}_${index}`; index += 1; }
   return id;
 }
-function renderAddPopover() {
-  const pop = $('add-popover'); const view = currentView();
-  pop.hidden = !state.adding; pop.replaceChildren();
-  if (!state.adding) return;
+const dockDraft = { label: '', kind: null, view: null };
+function renderDock() {
+  const dock = $('dock'); const view = currentView(); dock.replaceChildren();
+  if (!view) return;
+  if (state.run) {
+    const ready = enabled(state.run);
+    const status = state.run.done ? `Completed in ${plural(state.run.steps, 'step')}` : ready.length ? `Step ${state.run.steps} · ${plural(state.run.tokens.length, 'token')} · click a dashed node` : 'Deadlock: tokens are waiting';
+    if (state.pendingChoice) {
+      add(dock, h('span', { class: 'status', text: 'Choose a branch' }), state.pendingChoice.choices.map((flowId) => {
+        const rel = state.model.relationships.find((entry) => entry.id === flowId);
+        return h('button', { class: 'btn small', type: 'button', onclick: () => { fire(state.run, state.pendingChoice.node, flowId); state.pendingChoice = null; afterFire(); } }, rel.label || rel.guard || elementById(rel.to).label);
+      }));
+      return;
+    }
+    add(dock, h('span', { class: 'status' }, h('span', { class: 'pulse', style: state.run.done ? '' : ready.length ? '' : 'background:var(--warn)' }), h('span', { text: status })),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: startRun }, icon('restart'), 'Restart'),
+      h('button', { class: 'btn small ghost', type: 'button', onclick: stopRun }, icon('stop'), 'Stop'),
+      h('button', { class: 'go', type: 'button', 'aria-label': 'Step', title: 'Fire the next enabled node', disabled: !ready.length, onclick: stepRun }, icon('step')));
+    return;
+  }
+  if (view.type === 'sequence') {
+    add(dock, h('span', { class: 'hint', text: 'Sequence views are edited as messages in the Model panel.' }), h('button', { class: 'btn small', type: 'button', onclick: () => openPanel('model') }, icon('model'), 'Open model'));
+    return;
+  }
+  if (dockDraft.view !== view.id) { dockDraft.view = view.id; dockDraft.kind = null; }
   const kinds = Object.entries(KINDS).filter(([kind, spec]) => (VIEW_KINDS[view.type] || (() => true))(spec, kind));
-  const kindSelect = h('select', { id: 'add-kind', 'aria-label': 'Element kind' }, kinds.map(([kind, spec]) => h('option', { value: kind, text: `${spec.label}${spec.family === 'archimate' ? ` · ${LAYERS[spec.layer].label}` : ''}` })));
-  const labelInput = h('input', { id: 'add-label', type: 'text', placeholder: 'Label', 'aria-label': 'Element label' });
+  if (!dockDraft.kind || !kinds.some(([kind]) => kind === dockDraft.kind)) dockDraft.kind = kinds[0]?.[0];
+  const input = h('input', { id: 'add-label', type: 'text', placeholder: `Add to ${view.title}…`, 'aria-label': 'New element label', value: dockDraft.label, oninput: (event) => { dockDraft.label = event.target.value; go.disabled = !event.target.value.trim(); } });
+  const kindSelect = h('select', { id: 'add-kind', 'aria-label': 'Element kind', title: 'Element kind', onchange: (event) => { dockDraft.kind = event.target.value; } }, kinds.map(([kind, spec]) => h('option', { value: kind, text: `${spec.label}${spec.family === 'archimate' ? ` · ${LAYERS[spec.layer].label}` : ''}`, selected: kind === dockDraft.kind })));
   const submit = () => {
-    const label = labelInput.value.trim(); if (!label) { labelInput.focus(); return; }
+    const label = input.value.trim(); if (!label) { input.focus(); return; }
     const id = uniqueId(snake(label));
     state.model.elements.push({ id, kind: kindSelect.value, label });
     const rows = view.nodes.map((node) => Math.round(node.row)); const row = rows.length ? Math.max(...rows) : 0;
     const cols = view.nodes.filter((node) => Math.round(node.row) === row).map((node) => Math.ceil(node.col));
     view.nodes.push({ ref: id, row, col: cols.length ? Math.max(...cols) + 1 : 0 });
-    state.adding = false; state.selected = { type: 'element', id }; state.tab = 'inspect'; state.fitted = false;
+    dockDraft.label = ''; state.selected = { type: 'element', id }; state.tab = 'inspect'; state.panelOpen = true; state.fitted = false;
     commit(`Added ${label}. Drag it to another cell if needed.`);
   };
-  labelInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') submit(); });
-  add(pop, h('div', { class: 'label', text: `Add to ${VIEW_TYPES[view.type].label}` }), kindSelect, labelInput,
-    h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: submit }, 'Add element'), h('button', { class: 'btn small', type: 'button', onclick: () => { state.adding = false; renderAddPopover(); renderCanvasTools(); } }, 'Cancel')));
-  labelInput.focus();
+  input.addEventListener('keydown', (event) => { if (event.key === 'Enter') submit(); });
+  const go = h('button', { class: 'go', id: 'add-submit', type: 'button', 'aria-label': 'Add element', title: 'Add element', disabled: !dockDraft.label.trim(), onclick: submit }, icon('up'));
+  add(dock, input, kindSelect,
+    executable(view) ? h('button', { class: 'btn small', type: 'button', title: 'Step a token run on this diagram', onclick: startRun }, icon('play'), 'Run') : null,
+    go);
 }
 
 // ---- Panel ------------------------------------------------------------------
-const TABS = [['inspect', 'Inspect'], ['code', 'Code'], ['tasks', 'Tasks'], ['model', 'Model']];
-function renderTabs() {
-  $('tabs').replaceChildren(...TABS.map(([id, label]) => h('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': state.tab === id ? 'true' : 'false', onclick: () => { state.tab = id; renderTabs(); renderPanel(); } }, label)));
-}
-const field = (label, control) => h('label', { class: 'field' }, h('span', { class: 'label', text: label }), control);
-function relationSentence(rel, perspective) {
+const field = (label, control) => h('label', { class: 'field' }, h('span', { text: label }), control);
+const section = (label, count, extra) => h('div', { class: 'section' }, h('span', { text: label }), count !== undefined && count !== null ? h('small', { text: String(count) }) : null, extra ? [h('span', { class: 'grow' }), extra] : null);
+function relationItem(rel, perspective) {
   const from = elementById(rel.from); const to = elementById(rel.to);
   const other = perspective === rel.from ? to : from;
-  return h('button', { class: 'link', type: 'button', onclick: () => focusElement(other.id) },
-    perspective === rel.from ? [h('em', { text: `${RELATIONS[rel.kind].verb} ` }), h('b', { text: to.label || to.kind })] : [h('b', { text: from.label || from.kind }), h('em', { text: ` ${RELATIONS[rel.kind].verb} this` })],
-    rel.label ? h('em', { text: ` · ${rel.label}` }) : null);
+  return h('button', { class: 'item rel', type: 'button', onclick: () => focusElement(other.id) },
+    h('span', { class: 'dot', style: `--tone: var(--${toneOf(other)})` }),
+    h('span', { class: 'body' },
+      perspective === rel.from ? h('span', { class: 'b' }, h('em', { text: `${RELATIONS[rel.kind].verb} ` }), h('b', { text: other.label || other.kind })) : h('span', {}, h('b', { text: other.label || other.kind }), h('em', { text: ` ${RELATIONS[rel.kind].verb} this` })),
+      rel.label ? h('span', { text: rel.label }) : null));
+}
+function diagnosticCallout(entry) { return h('div', { class: `callout ${entry.severity}` }, h('span', { class: 'dot' }), h('span', { text: entry.message })); }
+
+function renderOverview(panel) {
+  const view = currentView(); const meta = state.model.meta || {};
+  const result = validateModel(state.model); const plan = generateTasks(state.model);
+  add(panel,
+    meta.organization ? h('div', { class: 'eyebrow', text: meta.organization }) : null,
+    h('h2', { text: meta.title || 'Untitled model' }),
+    meta.subtitle ? h('p', { text: meta.subtitle }) : null,
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', { text: String(state.model.elements.length) }), h('span', { text: 'elements' })),
+      h('div', { class: 'stat' }, h('b', { text: String(state.model.relationships.length) }), h('span', { text: 'relations' })),
+      h('div', { class: 'stat' }, h('b', { text: String(plan.totals.tasks) }), h('span', { text: 'tasks' }))));
+  const errors = result.diagnostics.filter((entry) => entry.severity === 'error').length;
+  add(panel, section('Model check', result.diagnostics.length || null, result.diagnostics.length ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => openPanel('check') }, 'Review', icon('arrow')) : null),
+    result.diagnostics.length
+      ? diagnosticCallout({ severity: errors ? 'error' : 'warning', message: `${plural(errors, 'error')} and ${plural(result.diagnostics.length - errors, 'warning')} across the model.` })
+      : diagnosticCallout({ severity: 'ok', message: 'No problems found. Every view draws from one repository, so an element looks the same wherever it appears.' }));
+  if (rendered?.legend?.length) {
+    add(panel, section('In this view', rendered.legend.length), h('ul', { class: 'list legend' }, rendered.legend.map((entry) => h('li', {}, h('span', { text: entry.label }), h('span', { text: entry.verb })))));
+  }
+  add(panel, section('Views', state.model.views.length));
+  for (const [family, views] of viewGroups()) {
+    const style = familyStyle(family);
+    add(panel, h('div', { class: 'section', style: 'margin-top:2px' }, h('span', { text: family, style: 'color:var(--text)' }), h('small', { text: style.note })),
+      h('div', { class: 'list' }, views.map((entry) => h('button', { class: 'item', type: 'button', 'aria-current': entry.id === view.id ? 'true' : 'false', onclick: () => selectView(entry.id) },
+        h('span', { class: 'dot', style: `--tone:${style.tone}` }),
+        h('span', { class: 'body' }, h('b', { text: entry.title }), h('span', { text: entry.viewpoint || VIEW_TYPES[entry.type].label })),
+        h('span', { class: 'aside', text: plural(viewSize(entry), entry.type === 'sequence' ? 'participant' : 'element') })))));
+  }
 }
 
 function renderInspect(panel) {
   const view = currentView();
   if (state.run) {
-    add(panel, h('div', { class: 'label', text: 'Token run' }), h('h2', { text: view.title }),
-      h('p', { text: 'Tokens sit on flows. A dashed node can fire: click it, or press Step. Decisions follow their guards; when a guard cannot be evaluated you choose the branch.' }),
-      h('div', { class: 'row' }, Object.entries(state.run.vars).map(([name, value]) => h('span', { class: 'chip static', text: `${name} = ${value}` }))),
-      h('ol', { class: 'list' }, state.run.log.map((entry) => h('li', { class: 'link', text: `${entry.step}. ${entry.label}` }))));
+    add(panel, h('div', { class: 'eyebrow', text: 'Token run' }), h('h2', { text: view.title }),
+      h('p', { text: 'Tokens sit on flows. A dashed node can fire: click it, or press the step button. Decisions follow their guards; when a guard cannot be evaluated you choose the branch.' }),
+      Object.keys(state.run.vars).length ? h('div', { class: 'row' }, Object.entries(state.run.vars).map(([name, value]) => h('span', { class: 'chip static', text: `${name} = ${value}` }))) : null,
+      section('Log', state.run.log.length),
+      state.run.log.length ? h('ol', { class: 'list' }, state.run.log.map((entry) => h('li', { class: 'item' }, h('span', { class: 'aside', text: String(entry.step) }), h('span', { class: 'body' }, h('b', { text: entry.label }))))) : h('p', { class: 'muted', text: 'Nothing has fired yet.' }));
     return;
   }
-  if (!state.selected) {
-    const result = validateModel(state.model);
-    const plan = generateTasks(state.model);
-    add(panel, h('div', { class: 'label', text: [VIEW_TYPES[view.type].label, view.viewpoint].filter(Boolean).join(' · ') }), h('h2', { text: view.title }),
-      h('p', { text: 'Select a node or relationship to inspect and edit it. Drag a node to move it on the grid. Every view draws from one repository, so an element looks the same wherever it appears.' }),
-      h('div', { class: 'stats' },
-        h('div', { class: 'stat' }, h('b', { text: String(state.model.elements.length) }), h('span', { class: 'label', text: 'Elements' })),
-        h('div', { class: 'stat' }, h('b', { text: String(state.model.relationships.length) }), h('span', { class: 'label', text: 'Relations' })),
-        h('div', { class: 'stat' }, h('b', { text: String(plan.totals.tasks) }), h('span', { class: 'label', text: 'Tasks' }))),
-      h('div', { class: 'label', text: 'Model check' }),
-      result.diagnostics.length ? result.diagnostics.slice(0, 8).map((entry) => h('div', { class: `diag ${entry.severity}`, text: entry.message })) : h('div', { class: 'diag ok', text: 'No problems found.' }));
-    if (rendered?.legend?.length) {
-      add(panel, h('div', { class: 'label', text: 'Relationships in this view' }), h('ul', { class: 'list' }, rendered.legend.map((entry) => h('li', { class: 'link', text: `${entry.label}: ${entry.verb}` }))));
-    }
-    return;
-  }
+  if (!state.selected) { renderOverview(panel); return; }
   if (state.selected.type === 'relationship') {
     const rel = state.model.relationships.find((entry) => entry.id === state.selected.id);
     if (!rel) { state.selected = null; return renderInspect(panel); }
     const kind = h('select', { id: 'rel-kind', onchange: (event) => { rel.kind = event.target.value; commit('Relationship updated'); } }, Object.entries(RELATIONS).map(([key, spec]) => h('option', { value: key, text: spec.label, selected: key === rel.kind })));
     const label = h('input', { id: 'rel-label', type: 'text', value: rel.label || '', onchange: (event) => { if (event.target.value.trim()) rel.label = event.target.value.trim(); else delete rel.label; commit('Relationship updated'); } });
-    add(panel, h('div', { class: 'label', text: 'Relationship' }), h('h2', { text: `${elementById(rel.from).label || rel.from} ${RELATIONS[rel.kind].verb} ${elementById(rel.to).label || rel.to}` }),
+    add(panel, h('div', { class: 'eyebrow', text: `Relationship · ${RELATIONS[rel.kind].label}` }), h('h2', { text: `${elementById(rel.from).label || rel.from} ${RELATIONS[rel.kind].verb} ${elementById(rel.to).label || rel.to}` }),
+      h('div', { class: 'list' }, relationItem(rel, rel.to), relationItem(rel, rel.from)),
       field('Kind', kind), field('Label', label),
       h('div', { class: 'row' },
         h('button', { class: 'btn small', type: 'button', onclick: () => { [rel.from, rel.to] = [rel.to, rel.from]; commit('Direction reversed'); } }, 'Reverse direction'),
@@ -2766,26 +3200,37 @@ function renderInspect(panel) {
   const kind = h('select', { id: 'el-kind', onchange: (event) => { element.kind = event.target.value; commit('Kind updated everywhere'); } }, Object.entries(KINDS).map(([key, entry]) => h('option', { value: key, text: entry.label, selected: key === element.kind })));
   const doc = h('textarea', { id: 'el-doc', placeholder: 'What this element is and why it exists', onchange: (event) => { if (event.target.value.trim()) element.doc = event.target.value.trim(); else delete element.doc; commit('Documentation saved'); } });
   doc.value = element.doc || '';
-  add(panel, h('div', { class: 'row' }, h('span', { class: 'dot', style: `--tone: var(--${toneOf(element)})` }), h('span', { class: 'label', text: `${spec.label} · ${LAYERS[layerOf(element)].label}` })),
-    h('h2', { text: element.label || spec.label }), field('Label', label), field('Kind', kind), field('Documentation', doc));
+  add(panel, h('div', { class: 'eyebrow' }, h('span', { class: 'dot', style: `--tone: var(--${toneOf(element)})` }), h('span', { text: `${spec.label} · ${LAYERS[layerOf(element)].label}` })),
+    h('h2', { text: element.label || spec.label }),
+    element.doc ? h('p', { text: element.doc }) : null,
+    detailOf(element) ? h('button', { class: 'item', type: 'button', style: 'background:var(--raise)', onclick: () => drillInto(element.id) },
+      h('span', { class: 'dot', style: 'background:var(--accent)' }), h('span', { class: 'body' }, h('b', { text: `Open ${viewTitle(element.detail)}` }), h('span', { text: 'Its detail view. Double-click the node to open it too.' })), icon('drill')) : null);
+  const out = state.model.relationships.filter((rel) => rel.from === element.id); const into = state.model.relationships.filter((rel) => rel.to === element.id);
+  const views = viewsOfElement(state.model, element.id);
+  const tasks = generateTasks(state.model).tasks.filter((task) => task.trace.element === element.id);
+  add(panel, h('div', { class: 'stats' },
+    h('div', { class: 'stat' }, h('b', { text: String(into.length) }), h('span', { text: 'used by' })),
+    h('div', { class: 'stat' }, h('b', { text: String(out.length) }), h('span', { text: 'uses' })),
+    h('div', { class: 'stat' }, h('b', { text: String(views.length) }), h('span', { text: views.length === 1 ? 'view' : 'views' }))));
+  if (into.length) add(panel, section('Used by', into.length), h('div', { class: 'list' }, into.map((rel) => relationItem(rel, element.id))));
+  if (out.length) add(panel, section('Uses', out.length), h('div', { class: 'list' }, out.map((rel) => relationItem(rel, element.id))));
+  const detail = h('select', { id: 'el-detail', onchange: (event) => { if (event.target.value) element.detail = event.target.value; else delete element.detail; commit(event.target.value ? `Double-click ${element.label || 'it'} to open ${viewTitle(event.target.value)}` : 'Detail view removed'); } },
+    h('option', { value: '', text: 'None', selected: !element.detail }), state.model.views.map((entry) => h('option', { value: entry.id, text: entry.title, selected: entry.id === element.detail })));
+  add(panel, section('Edit'), field('Label', label), field('Kind', kind), field('Documentation', doc), field('Detail view (opens on double-click)', detail));
   if (spec.shape === 'classifier') {
     const members = [...(element.attributes || []).map(attributeText), ...(element.methods || []).map(methodText)];
-    add(panel, h('div', { class: 'label', text: 'Members' }), members.length ? h('pre', { class: 'code', style: 'flex:none;min-height:0', text: members.join('\n') }) : h('p', { text: 'No members yet. Add attributes and methods in the Model tab.' }));
+    add(panel, section('Members', members.length), members.length ? h('pre', { class: 'code', style: 'flex:none;min-height:0', text: members.join('\n') }) : h('p', { class: 'muted', text: 'No members yet. Add attributes and methods in the Model panel.' }));
   }
-  const out = state.model.relationships.filter((rel) => rel.from === element.id); const into = state.model.relationships.filter((rel) => rel.to === element.id);
-  if (out.length || into.length) add(panel, h('div', { class: 'label', text: 'Relationships' }), h('div', { class: 'list' }, out.map((rel) => relationSentence(rel, element.id)), into.map((rel) => relationSentence(rel, element.id))));
   if (view.type !== 'sequence') {
     const targets = view.nodes.map((node) => elementById(node.ref)).filter((entry) => entry && entry.id !== element.id);
     const target = h('select', { id: 'connect-target', class: 'grow', 'aria-label': 'Connect to' }, targets.map((entry) => h('option', { value: entry.id, text: entry.label || entry.kind })));
     const relKind = h('select', { id: 'connect-kind', class: 'grow', 'aria-label': 'Relationship kind' }, Object.entries(RELATIONS).map(([key, entry]) => h('option', { value: key, text: entry.label, selected: key === DEFAULT_REL[view.type] })));
-    if (targets.length) add(panel, h('div', { class: 'label', text: 'Connect to' }), h('div', { class: 'row field' }, relKind, target,
-      h('button', { class: 'btn small', type: 'button', onclick: () => { const id = uniqueId(`r_${element.id}_${target.value}`); state.model.relationships.push({ id, from: element.id, to: target.value, kind: relKind.value }); commit('Relationship added'); } }, 'Connect')));
+    if (targets.length) add(panel, section('Connect to'), h('div', { class: 'row connect' }, relKind, target,
+      h('button', { class: 'btn small solid', type: 'button', onclick: () => { const id = uniqueId(`r_${element.id}_${target.value}`); state.model.relationships.push({ id, from: element.id, to: target.value, kind: relKind.value }); commit('Relationship added'); } }, 'Connect')));
   }
-  const views = viewsOfElement(state.model, element.id);
-  add(panel, h('div', { class: 'label', text: `Appears in ${views.length} view${views.length === 1 ? '' : 's'}` }), h('div', { class: 'row' }, views.map((entry) => h('button', { class: 'chip', type: 'button', 'aria-pressed': entry.id === state.viewId ? 'true' : 'false', onclick: () => { state.viewId = entry.id; state.fitted = false; renderAll(); } }, entry.title))));
-  const tasks = generateTasks(state.model).tasks.filter((task) => task.trace.element === element.id);
-  if (tasks.length) add(panel, h('div', { class: 'label', text: 'Generated tasks' }), h('div', { class: 'list' }, tasks.map((task) => h('div', { class: 'link', text: `${task.id} · ${task.title}` }))));
-  add(panel, h('div', { class: 'row' },
+  add(panel, section('Appears in', views.length), h('div', { class: 'row' }, views.map((entry) => h('button', { class: 'chip', type: 'button', 'aria-pressed': entry.id === state.viewId ? 'true' : 'false', onclick: () => { state.viewId = entry.id; state.fitted = false; renderAll(); } }, entry.title))));
+  if (tasks.length) add(panel, section('Generated tasks', tasks.length), h('div', { class: 'list' }, tasks.map((task) => h('div', { class: 'task' }, h('span', { class: 'head' }, h('span', { class: 'id', text: task.id }), h('span', { class: 'title', text: task.title })), h('span', { class: 'meta', text: `Phase ${task.phase} · ${task.estimate} pt · wave ${task.wave}` })))));
+  add(panel, h('div', { class: 'row', style: 'margin-top:6px' },
     view.type !== 'sequence' ? h('button', { class: 'btn small', type: 'button', onclick: () => {
       const strip = (target) => { target.nodes = target.nodes.filter((node) => node.ref !== element.id); for (const group of target.groups || []) group.wraps = group.wraps.filter((ref) => ref !== element.id); target.groups = (target.groups || []).filter((group) => group.wraps.length); if (!target.groups.length) delete target.groups; };
       if (wouldEmptyModel((trial) => strip(trial.views.find((entry) => entry.id === view.id)))) { toast('This is the last element of the only view, so it stays. Add another element first.'); return; }
@@ -2811,6 +3256,21 @@ function removeElement(model, id) {
   }
 }
 
+function renderCheck(panel) {
+  const result = validateModel(state.model);
+  const errors = result.diagnostics.filter((entry) => entry.severity === 'error');
+  const warnings = result.diagnostics.filter((entry) => entry.severity !== 'error');
+  add(panel, h('h2', { text: result.diagnostics.length ? `${plural(result.diagnostics.length, 'thing')} to look at` : 'All clear' }),
+    h('p', { text: 'The check reads the whole repository: every reference resolves, every relationship is allowed between its two kinds, and every view can be drawn.' }),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', { text: String(errors.length), style: errors.length ? 'color:var(--bad)' : '' }), h('span', { text: 'errors' })),
+      h('div', { class: 'stat' }, h('b', { text: String(warnings.length), style: warnings.length ? 'color:var(--warn)' : '' }), h('span', { text: 'warnings' })),
+      h('div', { class: 'stat' }, h('b', { text: String(state.model.views.length) }), h('span', { text: 'views' }))));
+  if (!result.diagnostics.length) { add(panel, diagnosticCallout({ severity: 'ok', message: 'No problems found.' })); return; }
+  if (errors.length) add(panel, section('Errors', errors.length), errors.map(diagnosticCallout));
+  if (warnings.length) add(panel, section('Warnings', warnings.length), warnings.map(diagnosticCallout));
+}
+
 function codeFilesFor(target) {
   if (target === 'archify') return compileNative(state.model).map((entry) => ({ path: entry.path, content: `${JSON.stringify(entry.diagram, null, 2)}\n` }));
   return generateCode(state.model, target);
@@ -2818,37 +3278,38 @@ function codeFilesFor(target) {
 function renderCode(panel) {
   const targets = { ...CODE_TARGETS, archify: { label: 'Archify typed JSON', hint: 'Render with the native Archify CLI and Viewer' } };
   let files = [];
-  try { files = codeFilesFor(state.codeTarget); } catch (error) { add(panel, h('div', { class: 'diag error', text: error.message })); return; }
+  try { files = codeFilesFor(state.codeTarget); } catch (error) { add(panel, diagnosticCallout({ severity: 'error', message: error.message })); return; }
   if (state.codeFile >= files.length) state.codeFile = 0;
   const select = h('select', { id: 'code-target', onchange: (event) => { state.codeTarget = event.target.value; state.codeFile = 0; renderPanel(); } }, Object.entries(targets).map(([key, entry]) => h('option', { value: key, text: entry.label, selected: key === state.codeTarget })));
-  add(panel, field('Generate', select), h('p', { text: targets[state.codeTarget].hint }));
-  if (!files.length) { add(panel, h('div', { class: 'diag', text: 'Nothing in this model maps to this target yet.' })); return; }
+  add(panel, h('h2', { text: 'Generated code' }), h('p', { text: targets[state.codeTarget].hint }), field('Target', select));
+  if (!files.length) { add(panel, diagnosticCallout({ severity: 'warning', message: 'Nothing in this model maps to this target yet.' })); return; }
   const file = files[state.codeFile];
-  add(panel, h('div', { class: 'row' }, files.map((entry, index) => h('button', { class: 'chip', type: 'button', 'aria-pressed': index === state.codeFile ? 'true' : 'false', onclick: () => { state.codeFile = index; renderPanel(); } }, entry.path.split('/').pop()))),
-    h('div', { class: 'row' }, h('span', { class: 'label grow', text: file.path }),
-      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(file.content, file.path.split('/').pop()) }, 'Copy file'),
-      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(files.map((entry) => `// ---- ${entry.path} ----\n${entry.content}`).join('\n'), `${files.length} files`) }, 'Copy all')),
+  add(panel, section('Files', files.length), h('div', { class: 'row' }, files.map((entry, index) => h('button', { class: 'chip', type: 'button', 'aria-pressed': index === state.codeFile ? 'true' : 'false', onclick: () => { state.codeFile = index; renderPanel(); } }, entry.path.split('/').pop()))),
+    h('div', { class: 'row' }, h('span', { class: 'muted grow', style: 'font-family:var(--mono);font-size:11px;overflow-wrap:anywhere', text: file.path }),
+      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(file.content, file.path.split('/').pop()) }, icon('copy'), 'Copy file'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(files.map((entry) => `// ---- ${entry.path} ----\n${entry.content}`).join('\n'), plural(files.length, 'file')) }, 'Copy all')),
     h('pre', { class: 'code', tabindex: '0', text: file.content }));
 }
 
 function renderTasks(panel) {
   const plan = generateTasks(state.model);
-  add(panel, h('div', { class: 'stats' },
-    h('div', { class: 'stat' }, h('b', { text: String(plan.totals.tasks) }), h('span', { class: 'label', text: 'Tasks' })),
-    h('div', { class: 'stat' }, h('b', { text: String(plan.totals.points) }), h('span', { class: 'label', text: 'Points' })),
-    h('div', { class: 'stat' }, h('b', { text: String(plan.totals.waves) }), h('span', { class: 'label', text: 'Waves' }))),
+  add(panel, h('h2', { text: 'Delivery plan' }),
     h('p', { text: 'Tasks come from the model and are grouped by TOGAF ADM phase. Dependencies follow the relationships you drew; a wave is a set of tasks that can run in parallel.' }),
-    h('div', { class: 'row' }, h('button', { class: 'chip', type: 'button', 'aria-pressed': state.phase === 'all' ? 'true' : 'false', onclick: () => { state.phase = 'all'; renderPanel(); } }, 'All'),
-      plan.phases.map((phase) => h('button', { class: 'chip', type: 'button', title: phase.label, 'aria-pressed': state.phase === phase.id ? 'true' : 'false', onclick: () => { state.phase = phase.id; renderPanel(); } }, `${phase.id} · ${phase.tasks.length}`))),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', { text: String(plan.totals.tasks) }), h('span', { text: 'tasks' })),
+      h('div', { class: 'stat' }, h('b', { text: String(plan.totals.points) }), h('span', { text: 'points' })),
+      h('div', { class: 'stat' }, h('b', { text: String(plan.totals.waves) }), h('span', { text: 'waves' }))),
     h('div', { class: 'row' },
-      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(tasksMarkdown(plan), 'Markdown plan') }, 'Copy Markdown'),
-      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(tasksCsv(plan), 'CSV') }, 'Copy CSV'),
-      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(JSON.stringify(plan, null, 2), 'JSON') }, 'Copy JSON'),
-      h('button', { class: 'btn small', type: 'button', title: 'Agent program for the GOAL language', onclick: () => copyText(tasksGoal(plan).map((file) => `% ---- ${file.path} ----\n${file.content}`).join('\n'), 'GOAL agent program') }, 'Copy GOAL agent')));
-  for (const dropped of plan.droppedDependencies) add(panel, h('div', { class: 'diag', text: `Dependency cycle: ${dropped.task} no longer waits for ${dropped.dependsOn}.` }));
+      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(tasksMarkdown(plan), 'Markdown plan') }, icon('copy'), 'Markdown'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(tasksCsv(plan), 'CSV') }, 'CSV'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => copyText(JSON.stringify(plan, null, 2), 'JSON') }, 'JSON'),
+      h('button', { class: 'btn small', type: 'button', title: 'Agent program for the GOAL language', onclick: () => copyText(tasksGoal(plan).map((file) => `% ---- ${file.path} ----\n${file.content}`).join('\n'), 'GOAL agent program') }, 'GOAL agent')),
+    h('div', { class: 'row' }, h('button', { class: 'chip', type: 'button', 'aria-pressed': state.phase === 'all' ? 'true' : 'false', onclick: () => { state.phase = 'all'; renderPanel(); } }, 'All phases'),
+      plan.phases.map((phase) => h('button', { class: 'chip', type: 'button', title: phase.label, 'aria-pressed': state.phase === phase.id ? 'true' : 'false', onclick: () => { state.phase = phase.id; renderPanel(); } }, `${phase.id} · ${phase.tasks.length}`))));
+  for (const dropped of plan.droppedDependencies) add(panel, diagnosticCallout({ severity: 'warning', message: `Dependency cycle: ${dropped.task} no longer waits for ${dropped.dependsOn}.` }));
   for (const phase of plan.phases) {
     if (state.phase !== 'all' && state.phase !== phase.id) continue;
-    add(panel, h('div', { class: 'phase' }, h('span', { class: 'label', text: `Phase ${phase.id}` }), h('b', { text: phase.label })));
+    add(panel, h('div', { class: 'phase' }, h('span', { class: 'tag', text: phase.id }), h('b', { text: phase.label }), h('small', { class: 'muted', text: String(phase.tasks.length) })));
     for (const task of plan.tasks.filter((entry) => entry.phase === phase.id)) {
       add(panel, h('button', { class: 'task', type: 'button', title: task.acceptance.join('\n'), onclick: () => { if (task.trace.element) focusElement(task.trace.element); else if (task.trace.view) selectView(task.trace.view); } },
         h('span', { class: 'head' }, h('span', { class: 'id', text: task.id }), h('span', { class: 'title', text: task.title })),
@@ -2872,45 +3333,66 @@ function renderModel(panel) {
     commit('Model applied');
   };
   const fileInput = h('input', { id: 'model-file', type: 'file', accept: '.json,application/json', class: 'sr', 'aria-label': 'Open model file', onchange: async (event) => { const file = event.target.files[0]; if (!file) return; state.sourceDraft = await file.text(); renderPanel(); toast('File loaded. Press Apply to use it.'); } });
-  add(panel, h('p', { text: 'The model is typed JSON: elements, relationships, and views that place elements on a row/col grid. Edit it here, or hand the same file to the enterprise CLI.' }),
-    h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: apply }, 'Apply'),
-      h('button', { class: 'btn small', type: 'button', onclick: () => copyText($('model-source').value, 'model JSON') }, 'Copy'),
+  add(panel, h('h2', { text: 'Model source' }), h('p', { text: 'The model is typed JSON: elements, relationships, and views that place elements on a row/col grid. Edit it here, or hand the same file to the enterprise CLI.' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn small solid', type: 'button', onclick: apply }, 'Apply'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => copyText($('model-source').value, 'model JSON') }, icon('copy'), 'Copy'),
       h('button', { class: 'btn small', type: 'button', onclick: () => fileInput.click() }, 'Open file…'), fileInput,
-      state.sourceDraft !== null ? h('button', { class: 'btn small', type: 'button', onclick: () => commit('Edits discarded.') }, 'Discard edits') : null),
-    (state.sourceError || []).slice(0, 6).map((entry) => h('div', { class: 'diag error', text: entry.message })), area);
+      state.sourceDraft !== null ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => commit('Edits discarded.') }, 'Discard edits') : null),
+    (state.sourceError || []).slice(0, 6).map(diagnosticCallout), area);
 }
 
+function renderSideHead() {
+  const [label, iconName] = state.run && state.tab === 'inspect' ? ['Token run', 'play']
+    : state.tab === 'inspect' && state.selected ? [state.selected.type === 'element' ? 'Element' : 'Relationship', state.selected.type === 'element' ? 'layers' : 'arrow']
+    : state.tab === 'inspect' ? ['Repository', 'layers'] : PANELS[state.tab];
+  const back = state.tab !== 'inspect' || state.selected
+    ? h('button', { class: 'btn small ghost', type: 'button', onclick: () => { state.tab = 'inspect'; state.selected = null; applySelection($('canvas-inner').querySelector('svg')); renderChrome(); renderPanel(); } }, 'Overview')
+    : null;
+  const head = $('side-head'); head.replaceChildren();
+  add(head, h('div', { class: 'title' }, icon(iconName), h('span', { text: label })), back,
+    h('button', { class: 'close', type: 'button', 'aria-label': 'Close panel', title: 'Close panel', onclick: () => { state.panelOpen = false; renderChrome(); refit(); } }, icon('close')));
+}
 function renderPanel() {
   const panel = $('panel'); const scroll = panel.scrollTop; panel.replaceChildren();
-  ({ inspect: renderInspect, code: renderCode, tasks: renderTasks, model: renderModel })[state.tab](panel);
+  renderSideHead();
+  ({ inspect: renderInspect, check: renderCheck, code: renderCode, tasks: renderTasks, model: renderModel })[state.tab](panel);
   panel.scrollTop = state.tab === 'inspect' ? 0 : scroll;
 }
 
+function renderChrome() {
+  $('side').dataset.open = state.panelOpen ? 'true' : 'false';
+  $('work').style.setProperty('--dock-shift', state.panelOpen && !isNarrow() ? `${($('side').offsetWidth + 16) / 2}px` : '0px');
+  renderTop();
+}
 function renderAll() {
-  $('model-title').textContent = state.model.meta?.title || '';
-  $('theme-name').textContent = state.preset || document.documentElement.dataset.theme || 'auto';
-  renderRail(); renderCanvas(); renderAddPopover(); renderTabs(); renderPanel();
+  renderChrome(); renderHead(); renderCanvas(); renderPanel();
 }
 
-// ---- Chrome -----------------------------------------------------------------
-const THEME_CYCLE = ['auto', 'dark', 'light', 'blueprint'];
-let themeChoice = 'auto'; const hostTheme = document.documentElement.dataset.theme;
-$('theme-btn').addEventListener('click', () => {
-  themeChoice = THEME_CYCLE[(THEME_CYCLE.indexOf(themeChoice) + 1) % THEME_CYCLE.length];
-  const root = document.documentElement;
-  state.preset = themeChoice === 'blueprint' ? 'blueprint' : null;
-  if (state.preset) root.dataset.preset = 'blueprint'; else delete root.dataset.preset;
-  if (themeChoice === 'dark' || themeChoice === 'light') root.dataset.theme = themeChoice;
-  else if (themeChoice === 'blueprint') root.dataset.theme = 'dark';
-  else if (hostTheme) root.dataset.theme = hostTheme; else delete root.dataset.theme;
-  renderCanvas(); $('theme-name').textContent = themeChoice;
+// ---- Keyboard and chrome ----------------------------------------------------
+const typing = (target) => target.closest?.('input, textarea, select, [contenteditable="true"]');
+document.addEventListener('keydown', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key === 'Escape') {
+    if (state.menu) { closeMenus(); renderTop(); return; }
+    if (typing(event.target)) return;
+    if (state.selected) { state.selected = null; applySelection($('canvas-inner').querySelector('svg')); renderChrome(); renderPanel(); }
+    return;
+  }
+  if (typing(event.target)) return;
+  if (event.key === '/') { event.preventDefault(); $('search').focus(); }
+  else if (event.key === 'Backspace' && state.trail.length) { event.preventDefault(); goBack(); }
+  else if (event.key === '[' || event.key === ']') {
+    const views = state.model.views; const index = views.findIndex((view) => view.id === state.viewId);
+    selectView(views[(index + (event.key === ']' ? 1 : -1) + views.length) % views.length].id);
+  } else if (event.key === 'f') refit();
+});
+document.addEventListener('pointerdown', (event) => {
+  if (state.menu && !event.target.closest('.menu, [aria-haspopup="menu"]')) { closeMenus(); renderTop(); }
 });
 new MutationObserver(() => { if (themeChoice === 'auto') renderCanvas(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => renderCanvas());
-$('export-svg').addEventListener('click', () => copyText(renderView(state.model, currentView().id, { theme: effectiveTheme() }).svg, 'SVG'));
-$('reset-btn').addEventListener('click', () => { state.model = structuredClone(EXAMPLE); state.viewId = state.model.views[0].id; state.selected = null; state.fitted = false; commit('Example model loaded'); });
 window.addEventListener('hashchange', () => { const next = initialView(); if (next && next !== state.viewId) selectView(next); });
-window.addEventListener('resize', () => { if (rendered) { fit(); applyTransform(); } });
+window.addEventListener('resize', () => { renderChrome(); refit(); });
 
 renderAll();
 }

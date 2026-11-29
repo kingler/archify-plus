@@ -64,12 +64,13 @@ The Studio is a single self-contained page over the same model. It runs here in 
 
 <p class="studio-open"><a href="enterprise-studio.html">Open the Studio in its own tab →</a></p>
 
-- **Views** switches between the fourteen example views.
-- **Canvas:** drag to pan, scroll to zoom, select a node or relationship, drag a node to another grid cell.
-- **Inspect:** rename, re-kind, document, connect or delete. A change applies everywhere the element appears.
+- **Views** switches between the fourteen example views; press `/` to search elements and views.
+- **Canvas:** drag to pan, scroll to zoom, select a node or relationship, drag a node to another grid cell. The composer at the bottom adds an element.
+- **Details card:** shows what an element uses and what uses it. Rename, re-kind, document, connect or delete it there. A change applies everywhere the element appears.
+- **Check** lists every problem the model check finds.
 - **Code** and **Tasks** show what the model generates.
 - **Model** is the typed JSON itself. Edit it and apply.
-- **Run tokens** steps a token through activity, BPMN and state views.
+- **Run** steps a token through activity, BPMN and state views.
 
 The Studio offers copy buttons, not file downloads. Use the command line to write files.
 
