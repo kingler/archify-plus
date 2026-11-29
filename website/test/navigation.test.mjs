@@ -27,7 +27,7 @@ test('all built pages expose one shared top navigation and the correct current p
     assert.ok(nav, page);
     const links = nodes(nav).filter(node => node.tagName === 'a' && hasClass(node, 'nav-link'));
     assert.deepEqual(links.map(resolvedHref), [
-      ...['guide', 'gallery', 'start', 'community'].map(hrefFor), 'https://github.com/tt-a1i/archify',
+      ...['guide', 'gallery', 'start', 'enterprise', 'community'].map(hrefFor), 'https://github.com/tt-a1i/archify',
     ], page);
     assert.deepEqual(links.filter(node => attr(node, 'aria-current') === 'page').map(resolvedHref),
       ['index', 'agent-diagrams', 'compare', 'cases/mco-runtime'].includes(page) ? [] : [hrefFor(page)], page);
@@ -38,13 +38,20 @@ test('all built pages expose one shared top navigation and the correct current p
       assert.equal(attr(community, 'data-en'), 'Community', page);
       assert.equal(attr(community, 'data-zh'), '社区包', page);
     }
+    const enterprise = links.find(node => resolvedHref(node) === hrefFor('enterprise'));
+    if (page === 'index' || page === 'guide') {
+      assert.equal(attr(enterprise, 'data-i18n'), page === 'index' ? 'nav-enterprise' : 'navEnterprise', page);
+    } else {
+      assert.equal(attr(enterprise, 'data-en'), 'Enterprise', page);
+      assert.equal(attr(enterprise, 'data-zh'), '企业架构', page);
+    }
     if (page === 'index') {
       const install = nodes(nav).find(node => hasClass(node, 'nav-cta'));
       const destination = new URL(resolvedHref(install));
       assert.equal(destination.href, hrefFor('start') + '#install', 'homepage installation opens the agent-aware setup');
     }
     const row = nodes(nav).find(node => hasClass(node, 'nav-links'));
-    assert.equal(nodes(row).filter(node => node.tagName === 'a').length, 5, page);
+    assert.equal(nodes(row).filter(node => node.tagName === 'a').length, 6, page);
   }
 });
 
