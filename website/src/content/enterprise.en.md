@@ -28,7 +28,77 @@ An element lives once in the model. A view places elements on a row and column g
 | `component` | Components, packages and their dependencies |
 | `deployment` | Nodes, execution environments and artifacts |
 
-The bundled example, an invented order-to-cash platform, has 100 elements and 14 views.
+The bundled example, an invented order-to-cash platform, has 100 elements and 14 views. All fourteen are below, drawn by the same renderer that ships in the Skill. Each follows the site's light or dark theme.
+
+<figure class="ea-figure" data-view="cross_layer" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/cross_layer-light.svg" alt="ArchiMate, layered viewpoint: how business, application and technology elements serve and realise each other." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/cross_layer-dark.svg" alt="ArchiMate, layered viewpoint: how business, application and technology elements serve and realise each other." loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate, layered viewpoint: how business, application and technology elements serve and realise each other. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/cross_layer-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/cross_layer-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="app_cooperation" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/app_cooperation-light.svg" alt="ArchiMate, application cooperation viewpoint: components, interfaces, events and the data they access." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/app_cooperation-dark.svg" alt="ArchiMate, application cooperation viewpoint: components, interfaces, events and the data they access." loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate, application cooperation viewpoint: components, interfaces, events and the data they access. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/app_cooperation-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/app_cooperation-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="motivation" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/motivation-light.svg" alt="ArchiMate, motivation viewpoint: stakeholder, driver, goal, outcome and requirements, down to the components that realise them." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/motivation-dark.svg" alt="ArchiMate, motivation viewpoint: stakeholder, driver, goal, outcome and requirements, down to the components that realise them." loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate, motivation viewpoint: stakeholder, driver, goal, outcome and requirements, down to the components that realise them. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/motivation-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/motivation-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="business_process" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/business_process-light.svg" alt="ArchiMate, business process cooperation viewpoint: a process, its parts, and the services and objects around it." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/business_process-dark.svg" alt="ArchiMate, business process cooperation viewpoint: a process, its parts, and the services and objects around it." loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate, business process cooperation viewpoint: a process, its parts, and the services and objects around it. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/business_process-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/business_process-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="technology" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/technology-light.svg" alt="ArchiMate, technology usage viewpoint: platform services and the software and nodes behind them." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/technology-dark.svg" alt="ArchiMate, technology usage viewpoint: platform services and the software and nodes behind them." loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate, technology usage viewpoint: platform services and the software and nodes behind them. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/technology-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/technology-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="migration" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/migration-light.svg" alt="ArchiMate, implementation and migration viewpoint: plateaus, a gap, work packages and a deliverable." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/migration-dark.svg" alt="ArchiMate, implementation and migration viewpoint: plateaus, a gap, work packages and a deliverable." loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate, implementation and migration viewpoint: plateaus, a gap, work packages and a deliverable. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/migration-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/migration-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure ea-wide" data-view="fulfilment_bpmn" data-view-type="bpmn">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/fulfilment_bpmn-light.svg" alt="BPMN process with two lanes, typed tasks, an exclusive gateway and a parallel split and join." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/fulfilment_bpmn-dark.svg" alt="BPMN process with two lanes, typed tasks, an exclusive gateway and a parallel split and join." loading="lazy" decoding="async"></div>
+<figcaption><code>bpmn</code> BPMN process with two lanes, typed tasks, an exclusive gateway and a parallel split and join. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/fulfilment_bpmn-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/fulfilment_bpmn-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure ea-wide" data-view="payment_activity" data-view-type="activity">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/payment_activity-light.svg" alt="UML activity with a guarded decision, a merge, and a fork and join." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/payment_activity-dark.svg" alt="UML activity with a guarded decision, a merge, and a fork and join." loading="lazy" decoding="async"></div>
+<figcaption><code>activity</code> UML activity with a guarded decision, a merge, and a fork and join. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/payment_activity-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/payment_activity-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="order_states" data-view-type="state">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/order_states-light.svg" alt="UML state machine for an order, from draft to shipped or cancelled." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/order_states-dark.svg" alt="UML state machine for an order, from draft to shipped or cancelled." loading="lazy" decoding="async"></div>
+<figcaption><code>state</code> UML state machine for an order, from draft to shipped or cancelled. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/order_states-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/order_states-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="checkout_sequence" data-view-type="sequence">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/checkout_sequence-light.svg" alt="UML sequence with activations, a self-message, an asynchronous message and an alt fragment." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/checkout_sequence-dark.svg" alt="UML sequence with activations, a self-message, an asynchronous message and an alt fragment." loading="lazy" decoding="async"></div>
+<figcaption><code>sequence</code> UML sequence with activations, a self-message, an asynchronous message and an alt fragment. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/checkout_sequence-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/checkout_sequence-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="use_cases" data-view-type="usecase">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/use_cases-light.svg" alt="UML use cases with three actors, include and extend, inside a system boundary." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/use_cases-dark.svg" alt="UML use cases with three actors, include and extend, inside a system boundary." loading="lazy" decoding="async"></div>
+<figcaption><code>usecase</code> UML use cases with three actors, include and extend, inside a system boundary. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/use_cases-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/use_cases-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure ea-wide" data-view="domain_classes" data-view-type="class">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/domain_classes-light.svg" alt="UML class diagram with entities, an interface, enumerations and multiplicities." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/domain_classes-dark.svg" alt="UML class diagram with entities, an interface, enumerations and multiplicities." loading="lazy" decoding="async"></div>
+<figcaption><code>class</code> UML class diagram with entities, an interface, enumerations and multiplicities. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/domain_classes-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/domain_classes-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="components" data-view-type="component">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/components-light.svg" alt="UML components in a package, with dependencies and event flows." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/components-dark.svg" alt="UML components in a package, with dependencies and event flows." loading="lazy" decoding="async"></div>
+<figcaption><code>component</code> UML components in a package, with dependencies and event flows. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/components-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/components-dark.svg">Open full size →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="deployment" data-view-type="deployment">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/deployment-light.svg" alt="UML deployment: artifacts deployed to an execution environment." loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/deployment-dark.svg" alt="UML deployment: artifacts deployed to an execution environment." loading="lazy" decoding="async"></div>
+<figcaption><code>deployment</code> UML deployment: artifacts deployed to an execution environment. <a class="ea-figure-open ea-figure-light" href="assets/enterprise/deployment-light.svg">Open full size →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/deployment-dark.svg">Open full size →</a></figcaption>
+</figure>
 
 <span id="language" class="section-anchor" aria-hidden="true"></span>
 

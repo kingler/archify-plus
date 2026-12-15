@@ -28,7 +28,77 @@ Archify Enterprise 把元素和关系保存在**一份类型化 JSON 模型**里
 | `component` | 组件、包及其依赖 |
 | `deployment` | 节点、执行环境与制品 |
 
-内置示例是一个虚构的订单到回款平台，包含 100 个元素和 14 个视图。
+内置示例是一个虚构的订单到回款平台，包含 100 个元素和 14 个视图。下面是全部十四个视图，由 Skill 自带的同一个渲染器绘制，并跟随站点的浅色或深色主题。
+
+<figure class="ea-figure" data-view="cross_layer" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/cross_layer-light.svg" alt="ArchiMate 分层视点：业务、应用与技术元素之间如何提供服务和实现。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/cross_layer-dark.svg" alt="ArchiMate 分层视点：业务、应用与技术元素之间如何提供服务和实现。" loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate 分层视点：业务、应用与技术元素之间如何提供服务和实现。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/cross_layer-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/cross_layer-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="app_cooperation" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/app_cooperation-light.svg" alt="ArchiMate 应用协作视点：组件、接口、事件以及它们访问的数据。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/app_cooperation-dark.svg" alt="ArchiMate 应用协作视点：组件、接口、事件以及它们访问的数据。" loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate 应用协作视点：组件、接口、事件以及它们访问的数据。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/app_cooperation-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/app_cooperation-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="motivation" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/motivation-light.svg" alt="ArchiMate 动机视点：干系人、驱动力、目标、成果与需求，一直到实现它们的组件。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/motivation-dark.svg" alt="ArchiMate 动机视点：干系人、驱动力、目标、成果与需求，一直到实现它们的组件。" loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate 动机视点：干系人、驱动力、目标、成果与需求，一直到实现它们的组件。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/motivation-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/motivation-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="business_process" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/business_process-light.svg" alt="ArchiMate 业务流程协作视点：一个流程、它的组成部分，以及相关的服务和对象。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/business_process-dark.svg" alt="ArchiMate 业务流程协作视点：一个流程、它的组成部分，以及相关的服务和对象。" loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate 业务流程协作视点：一个流程、它的组成部分，以及相关的服务和对象。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/business_process-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/business_process-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="technology" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/technology-light.svg" alt="ArchiMate 技术使用视点：平台服务及其背后的软件和节点。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/technology-dark.svg" alt="ArchiMate 技术使用视点：平台服务及其背后的软件和节点。" loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate 技术使用视点：平台服务及其背后的软件和节点。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/technology-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/technology-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="migration" data-view-type="archimate">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/migration-light.svg" alt="ArchiMate 实施与迁移视点：平台期、差距、工作包与交付物。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/migration-dark.svg" alt="ArchiMate 实施与迁移视点：平台期、差距、工作包与交付物。" loading="lazy" decoding="async"></div>
+<figcaption><code>archimate</code> ArchiMate 实施与迁移视点：平台期、差距、工作包与交付物。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/migration-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/migration-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure ea-wide" data-view="fulfilment_bpmn" data-view-type="bpmn">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/fulfilment_bpmn-light.svg" alt="带两条泳道的 BPMN 流程，包含各类任务、排他网关以及并行分支与汇合。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/fulfilment_bpmn-dark.svg" alt="带两条泳道的 BPMN 流程，包含各类任务、排他网关以及并行分支与汇合。" loading="lazy" decoding="async"></div>
+<figcaption><code>bpmn</code> 带两条泳道的 BPMN 流程，包含各类任务、排他网关以及并行分支与汇合。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/fulfilment_bpmn-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/fulfilment_bpmn-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure ea-wide" data-view="payment_activity" data-view-type="activity">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/payment_activity-light.svg" alt="UML 活动图，包含带守卫条件的判断、合并以及分叉与汇合。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/payment_activity-dark.svg" alt="UML 活动图，包含带守卫条件的判断、合并以及分叉与汇合。" loading="lazy" decoding="async"></div>
+<figcaption><code>activity</code> UML 活动图，包含带守卫条件的判断、合并以及分叉与汇合。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/payment_activity-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/payment_activity-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="order_states" data-view-type="state">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/order_states-light.svg" alt="订单的 UML 状态机，从草稿到已发货或已取消。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/order_states-dark.svg" alt="订单的 UML 状态机，从草稿到已发货或已取消。" loading="lazy" decoding="async"></div>
+<figcaption><code>state</code> 订单的 UML 状态机，从草稿到已发货或已取消。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/order_states-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/order_states-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="checkout_sequence" data-view-type="sequence">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/checkout_sequence-light.svg" alt="UML 时序图，包含激活条、自消息、异步消息和 alt 片段。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/checkout_sequence-dark.svg" alt="UML 时序图，包含激活条、自消息、异步消息和 alt 片段。" loading="lazy" decoding="async"></div>
+<figcaption><code>sequence</code> UML 时序图，包含激活条、自消息、异步消息和 alt 片段。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/checkout_sequence-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/checkout_sequence-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="use_cases" data-view-type="usecase">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/use_cases-light.svg" alt="UML 用例图，系统边界内有三个参与者以及包含和扩展关系。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/use_cases-dark.svg" alt="UML 用例图，系统边界内有三个参与者以及包含和扩展关系。" loading="lazy" decoding="async"></div>
+<figcaption><code>usecase</code> UML 用例图，系统边界内有三个参与者以及包含和扩展关系。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/use_cases-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/use_cases-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure ea-wide" data-view="domain_classes" data-view-type="class">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/domain_classes-light.svg" alt="UML 类图，包含实体、接口、枚举和多重性。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/domain_classes-dark.svg" alt="UML 类图，包含实体、接口、枚举和多重性。" loading="lazy" decoding="async"></div>
+<figcaption><code>class</code> UML 类图，包含实体、接口、枚举和多重性。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/domain_classes-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/domain_classes-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="components" data-view-type="component">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/components-light.svg" alt="包内的 UML 组件，带依赖和事件流。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/components-dark.svg" alt="包内的 UML 组件，带依赖和事件流。" loading="lazy" decoding="async"></div>
+<figcaption><code>component</code> 包内的 UML 组件，带依赖和事件流。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/components-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/components-dark.svg">查看原图 →</a></figcaption>
+</figure>
+
+<figure class="ea-figure" data-view="deployment" data-view-type="deployment">
+<div class="ea-figure-scroll"><img class="ea-figure-light" src="assets/enterprise/deployment-light.svg" alt="UML 部署图：制品部署到执行环境。" loading="lazy" decoding="async"><img class="ea-figure-dark" src="assets/enterprise/deployment-dark.svg" alt="UML 部署图：制品部署到执行环境。" loading="lazy" decoding="async"></div>
+<figcaption><code>deployment</code> UML 部署图：制品部署到执行环境。 <a class="ea-figure-open ea-figure-light" href="assets/enterprise/deployment-light.svg">查看原图 →</a><a class="ea-figure-open ea-figure-dark" href="assets/enterprise/deployment-dark.svg">查看原图 →</a></figcaption>
+</figure>
 
 <span id="language" class="section-anchor" aria-hidden="true"></span>
 

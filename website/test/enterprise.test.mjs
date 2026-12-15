@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse } from 'parse5';
 import { parseSitemap } from '../scripts/indexnow.mjs';
 
@@ -12,6 +12,7 @@ const cloudflare = process.env.ARCHIFY_SITE_TARGET === 'cloudflare';
 const output = path.join(website, cloudflare ? 'dist-cloudflare' : 'dist');
 const origin = cloudflare ? 'https://archify.si/' : 'https://tt-a1i.github.io/archify/';
 const extension = cloudflare ? '' : '.html';
+const exampleViews = JSON.parse(fs.readFileSync(path.join(repo, 'archify/enterprise/examples/order-to-cash.enterprise.json'), 'utf8')).views;
 const nodes = node => [node, ...(node.childNodes || []).flatMap(nodes)];
 const attr = (node, name) => node?.attrs?.find(item => item.name === name)?.value;
 const text = node => node?.nodeName === '#text' ? node.value : (node?.childNodes || []).map(text).join('');
@@ -53,6 +54,20 @@ for (const lang of ['en', 'zh']) {
       assert.equal(text(next), text(link), `${destination.hash}: TOC label matches the section`);
     }
 
+    // Every example view is embedded once, in both site themes, with a description.
+    const figures = nodes(article).filter(node => node.tagName === 'figure');
+    assert.deepEqual(figures.map(node => attr(node, 'data-view')).sort(), exampleViews.map(view => view.id).sort(), `${lang}: one figure per example view`);
+    assert.deepEqual([...new Set(figures.map(node => attr(node, 'data-view-type')))].sort(), [...new Set(exampleViews.map(view => view.type))].sort());
+    for (const figure of figures) {
+      const view = exampleViews.find(entry => entry.id === attr(figure, 'data-view'));
+      assert.equal(attr(figure, 'data-view-type'), view.type, `${view.id}: labelled with its real view type`);
+      const images = nodes(figure).filter(node => node.tagName === 'img');
+      assert.deepEqual(images.map(node => new URL(attr(node, 'src'), base).pathname).sort(),
+        ['dark', 'light'].map(theme => new URL(`assets/enterprise/${view.id}-${theme}.svg`, origin).pathname), `${lang}: ${view.id} images`);
+      for (const image of images) assert.ok((attr(image, 'alt') || '').length >= 10, `${lang}: ${view.id} has descriptive alt text`);
+      assert.ok(text(nodes(figure).find(node => node.tagName === 'figcaption')).trim().length >= 10, `${lang}: ${view.id} caption`);
+    }
+
     // The embedded Studio and its direct link resolve to the staged page from both languages.
     const frame = nodes(article).find(node => node.tagName === 'iframe');
     assert.ok(attr(frame, 'title'), `${lang}: the Studio frame is titled`);
@@ -80,6 +95,16 @@ for (const lang of ['en', 'zh']) {
     assert.equal(switched.pathname, new URL(`${lang === 'zh' ? '' : 'zh/'}enterprise${extension}`, origin).pathname);
   });
 }
+
+test('the embedded diagrams are what the Skill renderer draws for the example model', async () => {
+  const { renderView } = await import(pathToFileURL(path.join(repo, 'archify/enterprise/lib/render.mjs')).href);
+  const model = JSON.parse(fs.readFileSync(path.join(repo, 'archify/enterprise/examples/order-to-cash.enterprise.json'), 'utf8'));
+  const served = fs.readdirSync(path.join(output, 'assets/enterprise')).sort();
+  assert.deepEqual(served, exampleViews.flatMap(view => [`${view.id}-dark.svg`, `${view.id}-light.svg`]).sort());
+  for (const view of exampleViews) for (const theme of ['light', 'dark']) {
+    assert.equal(fs.readFileSync(path.join(output, 'assets/enterprise', `${view.id}-${theme}.svg`), 'utf8'), `${renderView(model, view.id, { theme }).svg}\n`, `${view.id} ${theme}`);
+  }
+});
 
 test('the site serves the exact Studio page that ships in the Skill', () => {
   assert.deepEqual(

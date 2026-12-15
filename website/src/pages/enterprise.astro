@@ -15,6 +15,16 @@ const channel = productChannel === 'development' ? (lang === 'zh' ? '开发版' 
 const css = `${articleCss}
 .studio-frame { display:block; width:100%; height:min(78vh, 760px); min-height:520px; margin:1.5rem 0 .6rem; border:1px solid var(--line-hi); border-radius:12px; background:var(--surface); }
 .studio-open { font-size:.86rem; }
+.ea-figure { margin:1.75rem 0; }
+.ea-figure-scroll { overflow-x:auto; border:1px solid var(--line-hi); border-radius:12px; background:var(--surface); }
+.ea-figure img { display:block; width:100%; min-width:640px; max-width:none; height:auto; }
+.ea-figure.ea-wide img { min-width:1080px; }
+.ea-figure figcaption { margin-top:.6rem; font-size:.86rem; color:var(--muted, inherit); }
+.ea-figure-open { white-space:nowrap; }
+.ea-figure-dark { display:none !important; }
+:root[data-theme="dark"] .ea-figure-light { display:none !important; }
+:root[data-theme="dark"] img.ea-figure-dark { display:block !important; }
+:root[data-theme="dark"] a.ea-figure-dark { display:inline !important; }
 @media (max-width: 720px) { .studio-frame { height:70vh; min-height:440px; } }`;
 ---
 <SiteLayout page="enterprise" lang={lang} head={head} css={css}>
