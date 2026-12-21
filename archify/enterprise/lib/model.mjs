@@ -169,6 +169,13 @@ export function validateModel(model) {
       for (const id of view[key] || []) if (!relIds.has(id)) error('dangling-reference', { view: view.id, target: id }, `View "${view.id}" ${key} lists "${id}", which is not a relationship.`, ['Use an existing relationship id.']);
     }
   }
+  // An element may name a view that shows it in more detail: the Studio opens
+  // that view when the element is double-clicked.
+  const viewIds = new Set(views.filter((view) => view && typeof view === 'object').map((view) => view.id));
+  for (const element of elements) {
+    if (!element || typeof element !== 'object' || element.detail === undefined) continue;
+    if (typeof element.detail !== 'string' || !viewIds.has(element.detail)) error('dangling-reference', { element: element.id, target: element.detail }, `Element "${element.id}" detail ${JSON.stringify(element.detail)} is not a view.`, ['Point detail at an existing view id, or remove it.']);
+  }
   for (const id of elementIds) {
     if (!placedAnywhere.has(id)) warning('unplaced-element', { element: id }, `Element "${id}" does not appear in any view.`, ['Place it in a view or remove it from the model.']);
   }
